@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools==75.8.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-rag"
+version = "0.1.0"
+description = "A routed, evaluated, human-reviewed RAG starter project"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "chromadb==0.6.3",
+  "langchain==0.3.19",
+  "langchain-chroma==0.2.2",
+  "langchain-community==0.3.18",
+  "langchain-openai==0.3.7",
+  "langchain-text-splitters==0.3.6",
+  "langgraph==0.2.74",
+  "pydantic==2.10.6",
+  "python-dotenv==1.0.1",
+  "streamlit==1.42.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.4", "ruff==0.9.7"]
+
+[project.scripts]
+agentic-rag-index = "agentic_rag.ingestion.build_index:main"
+agentic-rag-eval = "agentic_rag.evaluation.run_eval:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+

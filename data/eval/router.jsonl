@@ -1,0 +1,3 @@
+{"question":"Hello, what can you help me with?","route":"chat"}
+{"question":"What is the refund window?","route":"retrieve"}
+{"question":"Can you explain the policy?","route":"clarify"}
