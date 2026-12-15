@@ -8,3 +8,5 @@ data/raw/**
 !data/raw/.gitkeep
 data/index/
 data/checkpoints.sqlite*
+
+private/
