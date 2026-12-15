@@ -1,0 +1,22 @@
+# Shared files that affect everyone: GitHub automatically requests a review
+# from the team on any PR that touches them. See CONTRIBUTING.md §6.2.
+#
+# TODO before merging: replace @khabtn with Ziad's real GitHub username.
+# GitHub shows an error on this file until every listed user exists and has write access.
+
+# The shared contract and its code
+/docs/CONTRACT.md                          @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/src/agentic_rag/graph/state.py            @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/src/agentic_rag/graph/names.py            @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/src/agentic_rag/graph/schemas.py          @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/src/agentic_rag/graph/payloads.py         @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/src/agentic_rag/graph/builder.py          @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/src/agentic_rag/ingestion/metadata.py     @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/src/agentic_rag/config.py                 @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/.env.example                              @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+
+# Dependencies and repo tooling
+/pyproject.toml                            @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/web/package.json                          @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/.github/                                  @OmarEl-Habashy @AbdulRahman-MFarag @khabtn
+/CONTRIBUTING.md                           @OmarEl-Habashy @AbdulRahman-MFarag @khabtn

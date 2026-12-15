@@ -10,3 +10,10 @@ data/index/
 data/checkpoints.sqlite*
 
 private/
+
+# Generated: never commit (avoids conflicts on files nobody edits by hand)
+data/cache/
+docs/results/runs/
+web/node_modules/
+web/.next/
+web/.env.local

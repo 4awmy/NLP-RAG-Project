@@ -359,8 +359,10 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 
 ### 4.2 Working rules
 
-1. **Branch per stage:** `p<pipeline>.<stage>-<short-name>`, e.g. `p4.2-grade-docs`.
-2. **PR per stage**, titled `[4.2] Document grader`. The description links the issue and lists the hand-off.
+**The full Git workflow (branch names, commits, rebasing, PRs, file ownership, conflicts, repo settings) is in [`CONTRIBUTING.md`](../CONTRIBUTING.md).** The short version:
+
+1. **Branch per stage:** `p<pipeline>.<stage>-<short-name>`, e.g. `p4.2-grade-docs`. Open it as a **draft PR on day 1** of the stage, and rebase onto `origin/main` every day.
+2. **PR per stage**, titled `[4.2] Document grader`. The description links the issue and lists the hand-off. Merged with **Rebase and merge** only, so every commit keeps its author.
 3. `ruff check . && pytest -m "not live"` must pass before you ask for a review.
 4. **Reviewer = the next person in the pipeline.** They're the one who consumes your hand-off, so they check that it's what they need. In the last stage, the reviewer is the person who did the first stage.
 5. **The reviewer merges.** Nobody merges their own PR. Commit from your own GitHub account (`git config user.email` must match).
@@ -421,7 +423,18 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
    - `DocGrade(relevant: bool, score: float, reason: str)`
    - `AnswerGrade(grounded: bool, answers_question: bool, leak: bool, score: float, reason: str)`
    - `JudgeResult(faithful: bool, relevant: bool, correct: bool, hint_useful: bool | None, hint_leaks: bool | None, reason: str)` (the two hint fields are `None` for non-hint answers)
-3. `graph/prompts.py`: one named constant per prompt (`ROUTER_PROMPT`, `CLARIFY_PROMPT`, `GRADE_DOCS_PROMPT`, `REWRITE_PROMPT`, `EXPLAIN_PROMPT`, `HINT_PROMPT`, `FULL_SOLUTION_PROMPT`, `DEBUG_PROMPT`, `GRADE_ANSWER_PROMPT`, `HINT_LEAK_PROMPT`, `CHAT_PROMPT`, `OUT_OF_SCOPE_MESSAGE`, `JUDGE_PROMPT`), each holding a `TODO(<stage>)` placeholder.
+3. **`graph/prompts/` package, one module per owner** so nobody edits the same file (CONTRIBUTING.md §6.2). Delete the old `prompts.py`. Each constant holds a `TODO(<stage>)` placeholder, and `__init__.py` re-exports them all:
+
+   | Module | Constants | Owner |
+   |---|---|---|
+   | `router.py` | `ROUTER_PROMPT` | 3.1 Omar |
+   | `clarify.py` | `CLARIFY_PROMPT` | 3.2 Ziad |
+   | `chat.py` | `CHAT_PROMPT`, `OUT_OF_SCOPE_MESSAGE` | 3.3 Abdulrahman |
+   | `grade_docs.py` | `GRADE_DOCS_PROMPT` | 4.2 Ziad |
+   | `rewrite.py` | `REWRITE_PROMPT` | 4.3 Omar |
+   | `generate.py` | `EXPLAIN_PROMPT`, `HINT_PROMPT`, `FULL_SOLUTION_PROMPT`, `DEBUG_PROMPT` | 5.1 Ziad |
+   | `grade_answer.py` | `GRADE_ANSWER_PROMPT`, `HINT_LEAK_PROMPT` | 5.3 Omar |
+   | `judge.py` | `JUDGE_PROMPT` | 8.3 Ziad |
 4. **A stub file for every node** in the table in 3.1. Each one returns only a trace line plus safe defaults: the router stub returns `route="retrieve"`, and the pause stubs (`ask_user`, `solution_gate`, `review`) **don't** call `interrupt()` yet and just pass through. Rewrite the existing stubs that return `{**state}`.
 5. `graph/builder.py`: wire **every** node and edge exactly as in the diagram in 3.1, with stub edge functions in `edges.py`. `build_graph(checkpointer=None)` must compile.
 6. **Tests:**
@@ -450,10 +463,10 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
    - **job `web`:** added in 7.2
 5. `pyproject.toml`: add `[tool.pytest.ini_options]` with `markers = ["live: calls a real API", "e2e: browser tests"]` and `pythonpath = ["src", "tests"]`.
 6. `.github/pull_request_template.md` with the sections: Stage, Hand-off, What, How to test, Screenshots, Checklist (tests, ruff, trace line, ADR).
-7. **On GitHub:**
-   - protect `main` (PR required, 1 approval, CI must pass, no force-push)
-   - add Abdulrahman and Ziad as collaborators
-   - create labels `pipeline-1` … `pipeline-9`
+7. **On GitHub** (the repo belongs to Abdulrahman, so **he** applies the settings and Omar checks them together with him):
+   - every setting in [CONTRIBUTING.md §10](../CONTRIBUTING.md#10-repository-settings-done-once-by-the-repo-owner-abdulrahman): rebase-merge only, branch protection on `main`, auto-delete branches
+   - replace `@ZIAD_GITHUB_USERNAME` in `.github/CODEOWNERS` with Ziad's real username
+   - create the labels and the project board with one issue per stage
 8. **Pipeline 1 integration test** (`tests/test_pipeline1.py`): with `fake_llm`, the stub graph runs a question end to end, and `fake_llm.calls` is empty, because stubs don't call LLMs.
 
 **Done when:** a test PR shows both checks green, and a direct push to `main` is rejected.

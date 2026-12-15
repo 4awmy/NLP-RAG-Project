@@ -1,0 +1,23 @@
+# Store every text file with LF line endings in the repo, on every OS.
+# Prevents Windows CRLF conversions from turning whole files into conflicts.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never diff or convert
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.faiss binary
+*.pkl binary
+*.sqlite binary
+*.zip binary
+
+# Generated files: collapse in GitHub diffs
+web/package-lock.json linguist-generated=true
