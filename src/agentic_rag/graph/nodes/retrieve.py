@@ -1,7 +1,11 @@
 """Retrieve evidence for the current question."""
-from agentic_rag.graph.state import GraphState
-from agentic_rag.retrieval.store import get_retriever
 
-def retrieve_node(state: GraphState) -> GraphState:
-    docs = get_retriever().invoke(state["question"])
-    return {**state, "documents": docs}
+from agentic_rag.graph.state import GraphState
+
+
+def retrieve_node(state: GraphState) -> dict:
+    query = state.get("search_query") or state["question"]
+    return {
+        "documents": [],
+        "trace": [f'retrieve: 0 docs for "{query[:60]}" (stub)'],
+    }

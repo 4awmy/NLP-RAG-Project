@@ -1,7 +1,17 @@
-"""Ambiguity check and clarification interrupt integration point."""
-from langgraph.types import interrupt
+"""Clarification question and answer stubs."""
+
 from agentic_rag.graph.state import GraphState
 
-def clarify_node(state: GraphState) -> GraphState:
-    response = interrupt({"kind": "clarification", "question": state["question"]})
-    return {**state, "clarification": str(response)}
+
+def make_clarifying_question_node(state: GraphState) -> dict:
+    return {
+        "clarifying_question": "Could you share more details about your question?",
+        "trace": ['clarify: asked "Could you share more details?"'],
+    }
+
+
+def ask_user_node(state: GraphState) -> dict:
+    return {
+        "clarification": "",
+        "trace": ["clarify: awaiting user response (stub)"],
+    }
