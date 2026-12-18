@@ -12,6 +12,10 @@ from agentic_rag.graph.edges import (
     route_after_router,
 )
 from agentic_rag.graph.nodes.chat import chat_node
+from agentic_rag.graph.nodes.baseline import (
+    baseline_generate_node,
+    baseline_retrieve_node,
+)
 from agentic_rag.graph.nodes.check_code import check_code_node
 from agentic_rag.graph.nodes.clarify import ask_user_node, make_clarifying_question_node
 from agentic_rag.graph.nodes.deliver import deliver_node
@@ -24,6 +28,16 @@ from agentic_rag.graph.nodes.rewrite import rewrite_node
 from agentic_rag.graph.nodes.router import router_node
 from agentic_rag.graph.nodes.solution_gate import solution_gate_node
 from agentic_rag.graph.state import GraphState
+
+
+def build_baseline_graph() -> CompiledStateGraph:
+    graph = StateGraph(GraphState)
+    graph.add_node("retrieve", baseline_retrieve_node)
+    graph.add_node("baseline_generate", baseline_generate_node)
+    graph.add_edge(START, "retrieve")
+    graph.add_edge("retrieve", "baseline_generate")
+    graph.add_edge("baseline_generate", END)
+    return graph.compile()
 
 
 def build_graph(

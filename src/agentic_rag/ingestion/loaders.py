@@ -19,3 +19,18 @@ def load_documents(source: str | Path) -> list[Document]:
             doc.metadata["source"] = str(file)
             docs.append(doc)
     return docs
+
+
+def load_all(source_ids: list[str] | None = None) -> list[Document]:
+    """Compatibility hand-off used while source-id loading is completed."""
+    if not source_ids:
+        return load_documents("data/raw")
+
+    documents = []
+    for source_id in source_ids:
+        path = Path(source_id)
+        if path.exists():
+            documents.extend(load_documents(path))
+        else:
+            documents.extend(load_documents(Path("data/raw") / source_id))
+    return documents
