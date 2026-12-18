@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to the same branch cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The job name "python" is the required status check on main (CONTRIBUTING.md §10).
+  python:
+    runs-on: ubuntu-latest  # ships with g++, which the compile-checker tests (stage 5.2) need
+    timeout-minutes: 15
+    env:
+      LLM_API_KEY: dummy  # tests use fakes; the key only has to be non-empty
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"  # the lowest version pyproject.toml supports
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Test
+        run: pytest -m "not live and not e2e"
+
+  # Stage 7.2 adds a "web" job here (Node 20: npm ci, npm run lint, npm run build).
