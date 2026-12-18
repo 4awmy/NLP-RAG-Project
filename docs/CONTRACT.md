@@ -1,4 +1,4 @@
-# Shared Contract v1.0
+# Shared Contract v1.1
 
 > **The single source of truth** for every name, type and message that crosses from one person's code into another's. If this file and `PROJECT_PLAN.md` disagree, **this file wins**.
 >
@@ -140,7 +140,9 @@ Edges **only read** state. Anything that must be written (like `low_confidence`)
 ```python
 # src/agentic_rag/graph/state.py  (continued)
 import operator
-from typing import Annotated, Any, Required, TypedDict
+from typing import Annotated, Any
+
+from typing_extensions import Required, TypedDict  # not typing: Pydantic rejects typing.TypedDict on Python 3.11
 from langchain_core.documents import Document
 
 TRACE_RESET = "__reset__"
@@ -332,7 +334,9 @@ class JudgeResult(BaseModel):          # evaluation only (8.3)
 
 ```python
 # src/agentic_rag/graph/payloads.py
-from typing import Literal, NotRequired, TypedDict
+from typing import Literal
+
+from typing_extensions import NotRequired, TypedDict
 from agentic_rag.graph.state import CodeCheck, GateChoice, HelpMode, ReviewAction, SourceRef
 
 # ---- what interrupt(...) is called with ----
@@ -382,7 +386,7 @@ class ReviewResume(TypedDict):
 
 ```python
 # src/agentic_rag/ingestion/metadata.py
-from typing import NotRequired, TypedDict
+from typing_extensions import NotRequired, TypedDict
 from agentic_rag.graph.state import Difficulty, DocType, Section
 
 class DocMetadata(TypedDict):            # set by the loaders (2.1) on every Document
@@ -684,3 +688,4 @@ Inside your own nodes and files you can do anything. The contract only covers wh
 | Version | Date | Change |
 |---|---|---|
 | v1.0 | 2026-12-16 | First version |
+| v1.1 | 2026-12-18 | Import `TypedDict`, `Required` and `NotRequired` from `typing_extensions`, not `typing`. Pydantic (used by LangGraph to build the graph's schemas) rejects `typing.TypedDict` on Python 3.11, which we support. No field or type changed. |

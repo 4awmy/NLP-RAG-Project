@@ -1,6 +1,6 @@
 """Metadata contract shared by document loaders and chunking."""
 
-from typing import NotRequired, TypedDict
+from typing_extensions import NotRequired, TypedDict
 
 from agentic_rag.graph.state import Difficulty, DocType, Section
 

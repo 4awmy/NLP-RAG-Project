@@ -1,6 +1,8 @@
 """Typed payloads sent to paused graph nodes and accepted when resuming."""
 
-from typing import Literal, NotRequired, TypedDict
+from typing import Literal
+
+from typing_extensions import NotRequired, TypedDict
 
 from agentic_rag.graph.state import CodeCheck, GateChoice, HelpMode, ReviewAction, SourceRef
 
