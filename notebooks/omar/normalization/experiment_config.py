@@ -11,7 +11,7 @@ QUERIES_FILE = SAMPLE_DIR / "queries.json"
 RESULTS_DIR = LAB_DIR / "results"
 
 # Named normalization levels, from no change to most aggressive (built in file 04).
-NORMALIZATION_LEVELS = ["raw", "clean", "lower", "aggressive_stem", "aggressive_lemma"]
+NORMALIZATION_LEVELS = ["raw", "clean", "clean_nfkc", "lower", "aggressive_stem", "aggressive_lemma"]
 
 # How many results we look at when scoring retrieval (Recall@k).
 TOP_K_VALUES = [1, 3, 5]
