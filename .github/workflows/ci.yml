@@ -34,5 +34,3 @@ jobs:
 
       - name: Test
         run: pytest -m "not live and not e2e"
-
-  # Stage 7.2 adds a "web" job here (Node 20: npm ci, npm run lint, npm run build).

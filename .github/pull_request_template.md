@@ -12,11 +12,7 @@
 
 ## How to test
 
-```bash
-pytest -m "not live and not e2e"
-```
-
-<!-- Add anything else the reviewer should run or click. -->
+<!-- Anything the reviewer should run or click beyond the test suite. -->
 
 ## Screenshots
 
