@@ -5,7 +5,9 @@ entire state. ``current_problem`` and ``hint_level`` persist across turns.
 """
 
 import copy
-from typing import Annotated, Any, Literal, Required, TypedDict
+from typing import Annotated, Any, Literal
+
+from typing_extensions import Required, TypedDict
 
 from langchain_core.documents import Document
 
