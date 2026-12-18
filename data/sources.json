@@ -1,0 +1,47 @@
+[
+  {
+    "id": "cph",
+    "title": "Competitive Programmer's Handbook",
+    "url": "https://cses.fi/book/book.pdf",
+    "licence": "Free PDF from the author; use permission confirmed by the project owner",
+    "type": "pdf",
+    "doc_type": "book",
+    "skip_pages": [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 291, 292, 293, 294, 295, 296]
+  },
+  {
+    "id": "ods",
+    "title": "Open Data Structures (C++ edition)",
+    "url": "https://opendatastructures.org/ods-cpp.pdf",
+    "licence": "CC BY 2.5",
+    "type": "pdf",
+    "doc_type": "book",
+    "skip_pages": [1, 2, 3, 4, 5, 6, 7, 8, 10, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336]
+  },
+  {
+    "id": "a3c5",
+    "title": "Alex's Anthology of Algorithms: Common Code for Contests in Concise C++",
+    "url": "https://github.com/alxli/algorithm-anthology/raw/master/Book/A3C5-v1.0.pdf",
+    "licence": "GPL-2.0",
+    "type": "pdf",
+    "doc_type": "book",
+    "skip_pages": [1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  },
+  {
+    "id": "cpalgo",
+    "title": "cp-algorithms",
+    "url": "https://github.com/cp-algorithms/cp-algorithms.git",
+    "licence": "CC BY-SA 4.0",
+    "type": "git-md",
+    "doc_type": "explanation",
+    "include": ["src/*/*.md"]
+  },
+  {
+    "id": "guidelines",
+    "title": "C++ Core Guidelines",
+    "url": "https://github.com/isocpp/CppCoreGuidelines.git",
+    "licence": "Permissive licence (see repository)",
+    "type": "git-md",
+    "doc_type": "guideline",
+    "include": ["CppCoreGuidelines.md"]
+  }
+]

@@ -1,0 +1,125 @@
+import json
+import shutil
+from pathlib import Path
+
+from agentic_rag.ingestion.loaders import load_all
+
+
+def test_load_all_dispatches_pdf_and_excludes_problem_sources(tmp_path):
+    raw_dir = tmp_path / "raw"
+    pdf_dir = raw_dir / "ods"
+    pdf_dir.mkdir(parents=True)
+    shutil.copy(Path(__file__).parent / "data" / "sample.pdf", pdf_dir / "ods.pdf")
+    sources_path = tmp_path / "sources.json"
+    sources_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "ods",
+                    "title": "Open Data Structures (C++ edition)",
+                    "url": "https://opendatastructures.org/ods-cpp.pdf",
+                    "licence": "CC BY 2.5",
+                    "type": "pdf",
+                    "doc_type": "book",
+                    "skip_pages": [],
+                },
+                {
+                    "id": "problems",
+                    "title": "Project problems",
+                    "url": "local/problems",
+                    "licence": "Ours",
+                    "type": "local-md",
+                    "doc_type": "problem",
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    documents = load_all(sources_path=sources_path, raw_dir=raw_dir)
+
+    assert documents
+    assert {document.metadata["source_id"] for document in documents} == {"ods"}
+
+
+def test_load_all_creates_one_markdown_document_per_article(tmp_path):
+    raw_dir = tmp_path / "raw"
+    article_dir = raw_dir / "cpalgo" / "src" / "algebra"
+    article_dir.mkdir(parents=True)
+    fixtures_dir = Path(__file__).parent / "data" / "markdown"
+    for fixture in fixtures_dir.glob("*.md"):
+        shutil.copy(fixture, article_dir / fixture.name)
+    sources_path = tmp_path / "sources.json"
+    sources_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "cpalgo",
+                    "title": "cp-algorithms",
+                    "url": "https://github.com/cp-algorithms/cp-algorithms.git",
+                    "licence": "CC BY-SA 4.0",
+                    "type": "git-md",
+                    "doc_type": "explanation",
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    documents = load_all(sources_path=sources_path, raw_dir=raw_dir)
+
+    assert len(documents) == 3
+    assert {document.metadata["title"] for document in documents} == {
+        "Binary Exponentiation",
+        "Euclidean Algorithm",
+        "Sieve of Eratosthenes",
+    }
+    assert all(document.metadata["doc_type"] == "explanation" for document in documents)
+
+
+def test_load_all_splits_core_guidelines_into_individual_rules(tmp_path):
+    raw_dir = tmp_path / "raw"
+    guidelines_dir = raw_dir / "guidelines"
+    guidelines_dir.mkdir(parents=True)
+    (guidelines_dir / "CppCoreGuidelines.md").write_text(
+        """# C++ Core Guidelines
+
+### <a name="Rr-raii"></a>R.1: Manage resources automatically using RAII
+
+Rule body for resource management.
+
+### <a name="S-intro"></a>S: The shorthand notation
+
+Section introduction, not a rule.
+
+### <a name="F.2"></a>F.2: A function should perform a single logical operation
+
+Rule body for functions.
+""",
+        encoding="utf-8",
+    )
+    sources_path = tmp_path / "sources.json"
+    sources_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "guidelines",
+                    "title": "C++ Core Guidelines",
+                    "url": "https://github.com/isocpp/CppCoreGuidelines.git",
+                    "licence": "CC0 test fixture",
+                    "type": "git-md",
+                    "doc_type": "guideline",
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    documents = load_all(sources_path=sources_path, raw_dir=raw_dir)
+
+    assert len(documents) == 2
+    assert [document.metadata["title"] for document in documents] == [
+        "R.1: Manage resources automatically using RAII",
+        "F.2: A function should perform a single logical operation",
+    ]
+    assert all("Rule body" in document.page_content for document in documents)

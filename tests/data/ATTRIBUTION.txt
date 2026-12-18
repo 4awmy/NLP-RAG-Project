@@ -1,0 +1,3 @@
+Test excerpt: pages 121-122 of Open Data Structures (C++ edition), by Pat Morin.
+Licensed under Creative Commons Attribution 2.5 (CC BY 2.5).
+Source: https://opendatastructures.org/ods-cpp.pdf
