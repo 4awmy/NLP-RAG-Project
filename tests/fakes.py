@@ -1,9 +1,4 @@
-"""Deterministic stand-ins for the LLM and the retriever.
-
-Nodes reach models and the retriever only through `llm.get_llm(...)` and
-`store.get_retriever(...)` (CONTRACT.md §3, node rule 3), so the fixtures in
-conftest.py patch just those two functions. See tests/README.md for examples.
-"""
+"""Deterministic stand-ins for the LLM and the retriever. Usage: tests/README.md."""
 from typing import Any, Literal
 
 from langchain_core.documents import Document
@@ -89,8 +84,8 @@ def make_chunk(text: str, **metadata: Any) -> Document:
 
     Override any field by keyword, e.g. `make_chunk("...", section="solution")`.
     """
-    chunk_index = metadata.pop("chunk_index", 0)
-    doc_id = metadata.pop("doc_id", "test-doc")
+    doc_id = metadata.get("doc_id", "test-doc")
+    chunk_index = metadata.get("chunk_index", 0)
     defaults = {
         "doc_id": doc_id,
         "source_id": "test-source",

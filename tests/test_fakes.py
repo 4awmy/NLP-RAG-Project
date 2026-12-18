@@ -1,3 +1,5 @@
+import inspect
+
 import pytest
 from fakes import FakeLLM, FakeRetriever, as_text, make_chunk
 from langchain_core.prompts import ChatPromptTemplate
@@ -60,9 +62,11 @@ def test_fake_retriever_records_queries_with_their_search_settings():
     ]
 
 
-def test_fake_retriever_rejects_arguments_outside_the_contract():
-    with pytest.raises(TypeError):
-        FakeRetriever().search(top_k=8)
+def test_fake_retriever_search_matches_the_real_get_retriever_signature():
+    fake_parameters = inspect.signature(FakeRetriever().search).parameters
+    real_parameters = inspect.signature(store.get_retriever).parameters
+
+    assert fake_parameters == real_parameters
 
 
 def test_make_chunk_fills_every_contract_metadata_key():

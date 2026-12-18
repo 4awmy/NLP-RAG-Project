@@ -6,8 +6,6 @@ from langchain_core.embeddings import DeterministicFakeEmbedding
 from agentic_rag import llm
 from agentic_rag.retrieval import store
 
-FAKE_EMBEDDING_SIZE = 64
-
 
 @pytest.fixture
 def fake_llm(monkeypatch) -> FakeLLM:
@@ -28,6 +26,6 @@ def fake_retriever(monkeypatch) -> FakeRetriever:
 @pytest.fixture
 def fake_embeddings(monkeypatch) -> DeterministicFakeEmbedding:
     """`llm.get_embeddings()` returns deterministic vectors: same text, same vector."""
-    fake = DeterministicFakeEmbedding(size=FAKE_EMBEDDING_SIZE)
+    fake = DeterministicFakeEmbedding(size=64)
     monkeypatch.setattr(llm, "get_embeddings", lambda: fake)
     return fake
