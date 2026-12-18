@@ -1,4 +1,5 @@
 import hashlib
+import importlib.util
 import json
 import subprocess
 from pathlib import Path
@@ -6,7 +7,13 @@ from pathlib import Path
 import httpx
 import pytest
 
-from scripts.download_data import download_sources
+_DOWNLOAD_DATA_PATH = Path(__file__).resolve().parents[1] / "scripts" / "download_data.py"
+_DOWNLOAD_DATA_SPEC = importlib.util.spec_from_file_location("download_data", _DOWNLOAD_DATA_PATH)
+if _DOWNLOAD_DATA_SPEC is None or _DOWNLOAD_DATA_SPEC.loader is None:
+    raise ImportError(f"Cannot load downloader module at {_DOWNLOAD_DATA_PATH}")
+_DOWNLOAD_DATA_MODULE = importlib.util.module_from_spec(_DOWNLOAD_DATA_SPEC)
+_DOWNLOAD_DATA_SPEC.loader.exec_module(_DOWNLOAD_DATA_MODULE)
+download_sources = _DOWNLOAD_DATA_MODULE.download_sources
 
 
 def _write_sources(path: Path, sources: list[dict[str, object]]) -> None:
