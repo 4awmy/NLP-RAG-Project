@@ -3,11 +3,15 @@
 import json
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from langchain_community.vectorstores import FAISS
+from langchain_core.retrievers import BaseRetriever
+
 from agentic_rag import llm
 from agentic_rag.config import settings
 from agentic_rag.errors import IndexModelMismatchError, IndexNotFoundError
+from agentic_rag.graph.state import DocType, Section
 
 
 @lru_cache
@@ -36,10 +40,10 @@ def get_vectorstore() -> FAISS:
 
 def get_retriever(
     k: int | None = None,
-    exclude_sections: list[str] | None = None,
-    doc_types: list[str] | None = None,
-    search_type: str | None = None,
-):
+    exclude_sections: list[Section] | None = None,
+    doc_types: list[DocType] | None = None,
+    search_type: Literal["similarity", "mmr"] | None = None,
+) -> BaseRetriever:
     k = k or settings.top_k
     search_type = search_type or settings.search_type
     if search_type not in {"similarity", "mmr"}:
