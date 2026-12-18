@@ -1,24 +1,14 @@
-"""CLI to embed source files and persist a Chroma index."""
-import argparse
-from pathlib import Path
-from langchain_chroma import Chroma
-from agentic_rag.config import settings
-from agentic_rag.ingestion.chunking import split_documents
-from agentic_rag.ingestion.loaders import load_documents
-from agentic_rag.llm import get_embeddings
+"""Build the FAISS index from the knowledge base (CLI: `agentic-rag-index`).
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--source", default="data/raw")
-    parser.add_argument("--persist-dir", default=settings.vector_store_dir)
-    args = parser.parse_args()
-    chunks = split_documents(load_documents(args.source))
-    if not chunks:
-        raise SystemExit(f"No supported documents found under {args.source}")
-    Path(args.persist_dir).mkdir(parents=True, exist_ok=True)
-    Chroma.from_documents(chunks, get_embeddings(), collection_name=settings.collection_name,
-                          persist_directory=args.persist_dir)
-    print(f"Indexed {len(chunks)} chunks in {args.persist_dir}")
+The FAISS build is implemented in stage 2.2. Until then this module only fixes
+the public signature from CONTRACT.md §7, so the CLI entry point and other
+code can import it.
+"""
 
-if __name__ == "__main__":
-    main()
+
+def build_index(source_ids: list[str] | None = None, limit: int | None = None) -> dict:
+    raise NotImplementedError("The FAISS index build is implemented in stage 2.2.")
+
+
+def main() -> None:
+    raise SystemExit("agentic-rag-index is implemented in stage 2.2.")
