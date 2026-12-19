@@ -3,7 +3,11 @@
 from langchain_core.documents import Document
 
 from agentic_rag import llm
-from agentic_rag.graph.prompts.generate import EXPLAIN_PROMPT, HINT_PROMPT
+from agentic_rag.graph.prompts.generate import (
+    EXPLAIN_PROMPT,
+    FULL_SOLUTION_PROMPT,
+    HINT_PROMPT,
+)
 from agentic_rag.graph.state import GraphState, SourceRef
 
 
@@ -53,6 +57,7 @@ def generate_node(state: GraphState) -> dict:
     prompt_templates = {
         "explain": EXPLAIN_PROMPT,
         "hint": HINT_PROMPT,
+        "full_solution": FULL_SOLUTION_PROMPT,
     }
     if help_mode not in prompt_templates:
         raise ValueError(f"Unsupported help mode for generation: {help_mode!r}.")

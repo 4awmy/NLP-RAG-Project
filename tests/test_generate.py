@@ -108,3 +108,21 @@ def test_generate_hint_uses_requested_hint_level_and_forbids_cpp_code(fake_llm):
     assert "algorithm's steps in words" in prompt.lower()
     assert result["answer"] == "Look at how the search interval changes."
     assert result["trace"] == ["generate: hint, 1 sources"]
+
+
+def test_generate_full_solution_selects_complete_cpp17_prompt(fake_llm):
+    fake_llm.set([AIMessage(content="```cpp\nint main() { return 0; }\n```")])
+
+    result = generate_node(
+        {
+            "question": "Show the complete solution.",
+            "help_mode": "full_solution",
+            "documents": [make_chunk("A relevant algorithm.")],
+        }
+    )
+
+    prompt = as_text(fake_llm.calls[0]).lower()
+    assert "complete, compilable c++17 program" in prompt
+    assert "time and space complexity" in prompt
+    assert result["answer"].startswith("```cpp")
+    assert result["trace"] == ["generate: full_solution, 1 sources"]
