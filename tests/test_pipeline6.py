@@ -6,6 +6,7 @@ from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
 
+from agentic_rag.config import settings
 from agentic_rag.graph import builder
 from agentic_rag.graph.checkpoint import get_pending, graph_config
 from agentic_rag.graph.schemas import DocGrade, RouterResult
@@ -54,6 +55,23 @@ def pipeline6_graph(monkeypatch, fake_retriever):
     monkeypatch.setattr(builder, "grade_answer_node", _passing_answer_grade)
     fake_retriever.set([make_chunk("A relevant C++ data structures passage.")])
     return builder.build_graph(checkpointer=MemorySaver())
+
+
+@pytest.fixture
+def sqlite_checkpoint_path(tmp_path):
+    original_path = settings.checkpoint_path
+    checkpoint_path = tmp_path / "pipeline6.sqlite"
+    object.__setattr__(settings, "checkpoint_path", str(checkpoint_path))
+    yield checkpoint_path
+    object.__setattr__(settings, "checkpoint_path", original_path)
+
+
+@pytest.fixture
+def sqlite_checkpointers():
+    checkpointers = []
+    yield checkpointers
+    for checkpointer in checkpointers:
+        checkpointer.conn.close()
 
 
 def test_full_solution_request_pauses_at_solution_gate(
@@ -315,3 +333,35 @@ def test_new_problem_resets_hint_ladder_after_two_hints(pipeline6_graph, fake_ll
     assert state["current_problem"] == new_problem
     assert state["hint_level"] == 0
     assert "current hint level is 0" in fake_llm.calls[-1].lower()
+
+
+def test_review_pause_is_written_to_sqlite_checkpoint(
+    monkeypatch,
+    fake_llm,
+    fake_retriever,
+    sqlite_checkpoint_path,
+    sqlite_checkpointers,
+):
+    monkeypatch.setattr(builder, "grade_answer_node", _passing_answer_grade)
+    fake_retriever.set([make_chunk("A relevant C++ data structures passage.")])
+    graph = builder.build_graph()
+    sqlite_checkpointers.append(graph.checkpointer)
+    thread_id = "pipeline6-sqlite"
+    fake_llm.set(
+        [
+            _router_result(),
+            DocGrade(relevant=True, score=1.0, reason="Relevant."),
+            AIMessage(content="A grounded answer. [1]"),
+        ]
+    )
+
+    graph.invoke(
+        new_turn_input("Explain the data structure."),
+        graph_config(thread_id),
+    )
+
+    pending = get_pending(graph, thread_id)
+    assert sqlite_checkpoint_path.exists()
+    assert pending is not None
+    assert pending["kind"] == "review"
+    assert pending["answer"] == "A grounded answer. [1]"
