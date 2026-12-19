@@ -27,7 +27,7 @@ from agentic_rag.api.models import (
     StateResponse,
 )
 from agentic_rag.api.middleware import RequestLoggingMiddleware
-from agentic_rag.api.serialization import to_json_safe
+from agentic_rag.api.serialize import to_json_safe
 from agentic_rag.api.state import state_summary
 from agentic_rag.api.streaming import graph_event_stream
 from agentic_rag.graph.state import new_turn_input

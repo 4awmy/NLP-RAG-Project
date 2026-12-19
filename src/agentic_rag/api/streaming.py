@@ -5,7 +5,7 @@ import logging
 from collections.abc import Iterator
 from typing import Any
 
-from agentic_rag.api.serialization import to_json_safe
+from agentic_rag.api.serialize import to_json_safe
 from agentic_rag.api.state import state_summary
 from agentic_rag.graph.checkpoint import get_pending, graph_config
 

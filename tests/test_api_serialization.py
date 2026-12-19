@@ -1,6 +1,6 @@
 from langchain_core.documents import Document
 
-from agentic_rag.api.serialization import to_json_safe
+from agentic_rag.api.serialize import to_json_safe
 
 
 def test_document_serializes_with_metadata_and_truncated_snippet():
