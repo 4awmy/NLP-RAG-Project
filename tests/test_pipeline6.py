@@ -39,6 +39,16 @@ def _passing_answer_grade(_state):
     }
 
 
+def _script_tutoring_turn(fake_llm, help_mode, answer, is_follow_up=False):
+    fake_llm.set(
+        [
+            _router_result(help_mode=help_mode, is_follow_up=is_follow_up),
+            DocGrade(relevant=True, score=1.0, reason="Relevant."),
+            AIMessage(content=answer),
+        ]
+    )
+
+
 @pytest.fixture
 def pipeline6_graph(monkeypatch, fake_retriever):
     monkeypatch.setattr(builder, "grade_answer_node", _passing_answer_grade)
@@ -209,3 +219,24 @@ def test_ta_revise_rewrites_and_generates_again_before_review(
     assert feedback in fake_llm.calls[-3]
     assert f"Your previous attempt was rejected because: {feedback}." in fake_llm.calls[-1]
     assert fake_llm.responses == []
+
+
+def test_approved_hint_starts_the_ladder_at_level_one(pipeline6_graph, fake_llm):
+    thread_id = "pipeline6-hint-ladder"
+    question = "Give me a hint for two sum."
+    _script_tutoring_turn(fake_llm, "hint", "Consider a map of values to indices.")
+
+    pipeline6_graph.invoke(new_turn_input(question), graph_config(thread_id))
+
+    pending = get_pending(pipeline6_graph, thread_id)
+    assert pending is not None
+    assert pending["kind"] == "review"
+    assert pending["help_mode"] == "hint"
+
+    result = pipeline6_graph.invoke(
+        Command(resume={"action": "approve"}),
+        graph_config(thread_id),
+    )
+
+    assert result["hint_level"] == 1
+    assert result["current_problem"] == question
