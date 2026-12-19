@@ -1,0 +1,260 @@
+[
+  {
+    "query_id": "q01",
+    "query": "How do I find the shortest path from one node to all others when every edge weight is non-negative?",
+    "relevant_doc_ids": [
+      "8a2cb2e523fe9d4b",
+      "6d5eb7f023dfda11",
+      "5e33b853ec0d7e78"
+    ],
+    "relevant_titles": [
+      "cpalgo: Dijkstra Algorithm",
+      "cpalgo: Dijkstra on sparse graphs",
+      "cph: Shortest paths"
+    ],
+    "note": "paraphrase: never says 'Dijkstra'"
+  },
+  {
+    "query_id": "q02",
+    "query": "What is RAII in C++ and why do people keep telling me to use it?",
+    "relevant_doc_ids": [
+      "1b15578bc698bddb",
+      "6e9a71f35f3950a5"
+    ],
+    "relevant_titles": [
+      "guidelines: R.1: Manage resources automatically using resource handles and RAII (Resource Acquisition Is Initialization)",
+      "guidelines: E.6: Use RAII to prevent leaks"
+    ],
+    "note": "exact term: RAII"
+  },
+  {
+    "query_id": "q03",
+    "query": "When should I use std::unordered_map instead of std::map?",
+    "relevant_doc_ids": [
+      "d4423c721c48c915",
+      "653c4bd4f395a0b6"
+    ],
+    "relevant_titles": [
+      "cph: Data structures",
+      "a3c5: Data Structures"
+    ],
+    "note": "exact term: std::unordered_map"
+  },
+  {
+    "query_id": "q04",
+    "query": "How does a segment tree answer range sum queries and update a single element?",
+    "relevant_doc_ids": [
+      "575e854c56874ac1",
+      "33904aafdfc166df",
+      "0bb5b993b98e14b8"
+    ],
+    "relevant_titles": [
+      "cpalgo: Segment Tree",
+      "cph: Range queries",
+      "cph: Segment trees revisited"
+    ],
+    "note": "direct topic question"
+  },
+  {
+    "query_id": "q05",
+    "query": "How can I keep prefix sums of an array up to date in O(log n) when its elements keep changing?",
+    "relevant_doc_ids": [
+      "c3b7041d7f08f20a",
+      "33904aafdfc166df"
+    ],
+    "relevant_titles": [
+      "cpalgo: Fenwick Tree",
+      "cph: Range queries"
+    ],
+    "note": "paraphrase of a Fenwick tree / binary indexed tree; never names it"
+  },
+  {
+    "query_id": "q06",
+    "query": "Should I use unique_ptr or shared_ptr by default to own an object?",
+    "relevant_doc_ids": [
+      "e14b98a19ccb138b",
+      "477e9fe84f471961"
+    ],
+    "relevant_titles": [
+      "guidelines: R.21: Prefer `unique_ptr` over `shared_ptr` unless you need to share ownership",
+      "guidelines: R.20: Use `unique_ptr` or `shared_ptr` to represent ownership"
+    ],
+    "note": "exact terms: unique_ptr, shared_ptr"
+  },
+  {
+    "query_id": "q07",
+    "query": "How does a skiplist find an element in expected O(log n) time?",
+    "relevant_doc_ids": [
+      "ae199e7b7212aee7"
+    ],
+    "relevant_titles": [
+      "ods: Skiplists"
+    ],
+    "note": "ODS chapter topic"
+  },
+  {
+    "query_id": "q08",
+    "query": "How do red-black trees stay balanced after an insertion?",
+    "relevant_doc_ids": [
+      "6402a79d72c3b71a"
+    ],
+    "relevant_titles": [
+      "ods: Red-Black Trees"
+    ],
+    "note": "ODS chapter topic"
+  },
+  {
+    "query_id": "q09",
+    "query": "Which binary search tree just rebuilds a whole subtree when the tree gets too unbalanced?",
+    "relevant_doc_ids": [
+      "951d6ec8123a6247"
+    ],
+    "relevant_titles": [
+      "ods: Scapegoat Trees"
+    ],
+    "note": "paraphrase of scapegoat trees; never names them"
+  },
+  {
+    "query_id": "q10",
+    "query": "How do I work out the time complexity of code with nested loops?",
+    "relevant_doc_ids": [
+      "27b1f306a3587004"
+    ],
+    "relevant_titles": [
+      "cph: Time complexity"
+    ],
+    "note": "beginner question"
+  },
+  {
+    "query_id": "q11",
+    "query": "Can you explain the prefix function used by the KMP string matching algorithm?",
+    "relevant_doc_ids": [
+      "2d601ff6e144ced3"
+    ],
+    "relevant_titles": [
+      "cpalgo: Prefix function. Knuth–Morris–Pratt algorithm"
+    ],
+    "note": "direct topic question"
+  },
+  {
+    "query_id": "q12",
+    "query": "How does Kruskal's algorithm use union-find to build a minimum spanning tree?",
+    "relevant_doc_ids": [
+      "a06d41f3d296f62d",
+      "3eac93041885e6bc",
+      "e165b2caaa210f86"
+    ],
+    "relevant_titles": [
+      "cpalgo: Minimum spanning tree - Kruskal with Disjoint Set Union",
+      "cpalgo: Minimum spanning tree - Kruskal's algorithm",
+      "cph: Spanning trees"
+    ],
+    "note": "three sources cover it"
+  },
+  {
+    "query_id": "q13",
+    "query": "I need short C++ code that computes the convex hull of a set of points.",
+    "relevant_doc_ids": [
+      "df4e2bcf738752c1",
+      "9af41ec21f9b740f"
+    ],
+    "relevant_titles": [
+      "a3c5: Geometry",
+      "cpalgo: Convex Hull construction"
+    ],
+    "note": "code request; a3c5 is a codebook"
+  },
+  {
+    "query_id": "q14",
+    "query": "Why does a base class need a virtual destructor?",
+    "relevant_doc_ids": [
+      "9ea46f6b8cbeeb23",
+      "bb330f1fffa9a958"
+    ],
+    "relevant_titles": [
+      "guidelines: C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+      "guidelines: C.127: A class with a virtual function should have a virtual or protected destructor"
+    ],
+    "note": "C++ Core Guidelines rule"
+  },
+  {
+    "query_id": "q15",
+    "query": "Is it bad practice to call new and delete myself in modern C++?",
+    "relevant_doc_ids": [
+      "3bdd9fad15443c5c",
+      "2bfd12c63f1544b9",
+      "0c7c8373d856ab25"
+    ],
+    "relevant_titles": [
+      "guidelines: R.11: Avoid calling `new` and `delete` explicitly",
+      "guidelines: ES.60: Avoid `new` and `delete` outside resource management functions",
+      "guidelines: C.149: Use `unique_ptr` or `shared_ptr` to avoid forgetting to `delete` objects created using `new`"
+    ],
+    "note": "paraphrase of 'avoid explicit new/delete'"
+  },
+  {
+    "query_id": "q16",
+    "query": "How do I count the number of 1 bits in an integer, is there something like __builtin_popcount?",
+    "relevant_doc_ids": [
+      "0119ed1da8e5a196",
+      "1fed8ffd664b983b"
+    ],
+    "relevant_titles": [
+      "cph: Bit manipulation",
+      "cpalgo: Bit manipulation"
+    ],
+    "note": "exact term: __builtin_popcount"
+  },
+  {
+    "query_id": "q17",
+    "query": "How does the dynamic programming solution for the 0/1 knapsack problem work?",
+    "relevant_doc_ids": [
+      "495cc822d6fa7bc6",
+      "3b44b5dcc8cf8d57",
+      "7871ca2bb1348498"
+    ],
+    "relevant_titles": [
+      "cpalgo: Knapsack Problem",
+      "cph: Dynamic programming",
+      "a3c5: Elementary Algorithms"
+    ],
+    "note": "three sources cover it"
+  },
+  {
+    "query_id": "q18",
+    "query": "Show me a C++ implementation of a suffix array with the LCP array.",
+    "relevant_doc_ids": [
+      "2dfdba7f7f69d8b7",
+      "220df35c02d5e2c0"
+    ],
+    "relevant_titles": [
+      "a3c5: Strings",
+      "cpalgo: Suffix Array"
+    ],
+    "note": "code request"
+  },
+  {
+    "query_id": "q19",
+    "query": "How does linear probing handle collisions in a hash table?",
+    "relevant_doc_ids": [
+      "fa89556f0258c0aa"
+    ],
+    "relevant_titles": [
+      "ods: Hash Tables"
+    ],
+    "note": "ODS chapter topic"
+  },
+  {
+    "query_id": "q20",
+    "query": "Is there a deterministic Miller-Rabin primality test for 64-bit integers?",
+    "relevant_doc_ids": [
+      "f81fbf9c157bdf66",
+      "d54a3ffc67628056"
+    ],
+    "relevant_titles": [
+      "a3c5: Mathematics",
+      "cpalgo: Primality tests"
+    ],
+    "note": "exact term: Miller-Rabin"
+  }
+]
