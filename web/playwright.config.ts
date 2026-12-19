@@ -7,8 +7,11 @@ const apiPython = process.platform === "win32"
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
+  forbidOnly: !!process.env.CI,
+  workers: 1,
   retries: 0,
   reporter: "list",
+  outputDir: "test-results",
   use: {
     baseURL: "http://localhost:3000",
     trace: "retain-on-failure",
