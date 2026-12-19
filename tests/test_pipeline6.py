@@ -255,3 +255,18 @@ def test_approved_hint_starts_the_ladder_at_level_one(pipeline6_graph, fake_llm)
 
     assert result["hint_level"] == 2
     assert result["current_problem"] == question
+
+    _script_tutoring_turn(fake_llm, "hint", "Try reasoning about complement values.", True)
+    pipeline6_graph.invoke(new_turn_input("another hint"), graph_config(thread_id))
+
+    third_review = get_pending(pipeline6_graph, thread_id)
+    assert third_review is not None
+    assert third_review["help_mode"] == "hint"
+    assert "current hint level is 2" in fake_llm.calls[-1].lower()
+    result = pipeline6_graph.invoke(
+        Command(resume={"action": "approve"}),
+        graph_config(thread_id),
+    )
+
+    assert result["hint_level"] == 3
+    assert result["current_problem"] == question
