@@ -12,17 +12,23 @@ runtime dependency and requires training or model selection.
 
 ## Decision
 
-Use `pdfplumber` character data and classify a line as code when more than 70%
-of its characters use a recognized monospace font. Consecutive code lines are
-wrapped in `cpp` fences, with indentation reconstructed from character
+Use `pdfplumber` character data to identify code-line candidates when more
+than 70% of their characters use a recognized monospace font. Fence a
+consecutive candidate block as C++ only when it also contains recognizable
+C++ syntax; this avoids treating figure labels and value tables as code.
+Estimate body font size from non-monospace text, and remove repeated running
+headers before rendering. Reconstruct code indentation from character
 positions and the median monospace glyph width. Font-name matching includes
 common typewriter families such as `Tt-Kp` and `LMMono`.
 
 ## Consequences
 
 - Code detection is deterministic and does not add a model dependency.
+- Unmapped math-extension glyphs are mapped when known and otherwise omitted,
+  rather than leaking `(cid:NN)` placeholders into documents.
 - New PDF font families may require an explicit marker and a fixture check.
-- Font-based detection can miss code rendered in a proportional font or
-  misclassify monospace tables; sampled PDF output must be checked manually.
+- The syntax check can miss code without recognizable C++ tokens, and
+  monospace candidates can still include non-code text; sampled PDF output
+  must be checked manually.
 - Regex remains useful for text cleanup, but does not decide whether a line is
   code.

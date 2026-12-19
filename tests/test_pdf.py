@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from agentic_rag.ingestion.pdf import _Line, _render_page, load_pdf_documents
+from agentic_rag.ingestion.pdf import (
+    _Line,
+    _body_font_size,
+    _characters_text,
+    _render_page,
+    _running_headers,
+    load_pdf_documents,
+)
 
 
 SOURCE = {
@@ -15,7 +22,7 @@ SOURCE = {
 SAMPLE_PDF = Path(__file__).parent / "data" / "sample.pdf"
 
 
-def _line(text, top, monospace=False):
+def _line(text, top, monospace=False, font_size=10, page_number=1):
     characters = [
         {
             "text": character,
@@ -23,18 +30,18 @@ def _line(text, top, monospace=False):
             "x1": 16 + index * 6,
             "top": top,
             "bottom": top + 10,
-            "size": 10,
+            "size": font_size,
             "fontname": "Courier" if monospace else "Times",
         }
         for index, character in enumerate(text)
     ]
     return _Line(
-        page_number=1,
+        page_number=page_number,
         page_height=1000,
         top=top,
         bottom=top + 10,
         text=text,
-        font_size=10,
+        font_size=font_size,
         monospace_ratio=1 if monospace else 0,
         bold_ratio=0,
         characters=characters,
@@ -54,6 +61,72 @@ def test_pdf_parser_keeps_short_monospace_fragments_inside_prose():
         assert len(rendered) == 1
         assert "```cpp" not in rendered[0]
         assert fragment in rendered[0]
+
+
+def test_pdf_parser_estimates_body_font_without_code_glyphs():
+    lines = [
+        _line("A prose line.", 20, font_size=10),
+        _line("int value;", 35, monospace=True, font_size=8),
+        _line("Another prose line.", 50, font_size=10),
+    ]
+
+    body_size = _body_font_size([lines])
+
+    assert body_size == 10
+    assert _render_page(
+        [lines[0]], set(), body_size=body_size, largest_heading_size=14
+    ) == ["A prose line."]
+
+
+def test_pdf_parser_ignores_chapter_specific_running_headers():
+    lines_by_page = [
+        [_line("Chapter 1. Algorithms", 20, page_number=1)],
+        [_line("Chapter 1. Algorithms", 20, page_number=2)],
+        [_line("Chapter 2. Data Structures", 20, page_number=3)],
+        [_line("Chapter 2. Data Structures", 20, page_number=4)],
+    ]
+
+    headers = _running_headers(lines_by_page)
+
+    assert headers == {"chapter 1. algorithms", "chapter 2. data structures"}
+    assert _render_page(
+        lines_by_page[0], headers, body_size=10, largest_heading_size=10
+    ) == []
+    code_lines = [
+        _line("int value;", 20, monospace=True, page_number=1),
+        lines_by_page[0][0],
+        _line("return value;", 50, monospace=True, page_number=1),
+    ]
+    assert _render_page(
+        code_lines, headers, body_size=10, largest_heading_size=10
+    ) == ["```cpp\nint value;\nreturn value;\n```"]
+
+
+def test_pdf_parser_keeps_figure_labels_out_of_cpp_fences():
+    lines = [
+        _line("Values:", 20, monospace=True),
+        _line("7 6 0", 35, monospace=True),
+        _line("5 4 0", 50, monospace=True),
+        _line("0 1 9", 65, monospace=True),
+    ]
+
+    rendered = _render_page(lines, set(), body_size=10, largest_heading_size=10)
+
+    assert len(rendered) == 1
+    assert "```cpp" not in rendered[0]
+    assert "Values:" in rendered[0]
+    assert "7 6 0" in rendered[0]
+
+
+def test_pdf_parser_maps_math_extension_glyphs_and_drops_unknown_glyphs():
+    characters = [
+        {"text": "(cid:0)", "x0": 0, "x1": 5, "size": 10, "fontname": "LMMathExtension"},
+        {"text": "n", "x0": 5, "x1": 10, "size": 10, "fontname": "LMMathItalic"},
+        {"text": "(cid:1)", "x0": 10, "x1": 15, "size": 10, "fontname": "LMMathExtension"},
+        {"text": "(cid:2)", "x0": 15, "x1": 20, "size": 10, "fontname": "LMMathExtension"},
+    ]
+
+    assert _characters_text(characters) == "(n)"
 
 
 def test_pdf_parser_extracts_chapters_code_and_page_metadata():
