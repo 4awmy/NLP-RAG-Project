@@ -87,6 +87,18 @@ def generate_node(state: GraphState) -> dict:
 
     question = state["question"]
     documents = state.get("documents", [])
+    trace_mode = (
+        f"hint (level {state.get('hint_level', 0)})"
+        if help_mode == "hint"
+        else help_mode
+    )
+    if not documents:
+        return {
+            "answer": "I couldn't find this in my C++ knowledge base.",
+            "sources": [],
+            "trace": [f"generate: {trace_mode}, 0 sources"],
+        }
+
     context, sources = _format_documents(documents)
     prompt_values = {
         "current_problem": state.get("current_problem") or question,
@@ -110,11 +122,6 @@ def generate_node(state: GraphState) -> dict:
     if not answer:
         raise ValueError("Generator model returned an empty response.")
 
-    trace_mode = (
-        f"hint (level {state.get('hint_level', 0)})"
-        if help_mode == "hint"
-        else help_mode
-    )
     return {
         "answer": answer,
         "sources": sources,

@@ -1,3 +1,4 @@
+import pytest
 from langchain_core.messages import AIMessage
 
 from agentic_rag.graph.nodes.generate import generate_node
@@ -168,3 +169,31 @@ def test_generate_retry_includes_grade_review_and_compiler_feedback(fake_llm):
     assert "Clarify the loop invariant." in prompt
     assert "error: expected ';'" in prompt
     assert "Fix exactly that." in prompt
+
+
+@pytest.mark.parametrize(
+    ("help_mode", "trace_mode"),
+    [
+        ("explain", "explain"),
+        ("hint", "hint (level 0)"),
+        ("full_solution", "full_solution"),
+        ("debug", "debug"),
+    ],
+)
+def test_generate_without_documents_returns_knowledge_base_message_without_model_call(
+    fake_llm,
+    help_mode,
+    trace_mode,
+):
+    result = generate_node(
+        {
+            "question": "Can you help me?",
+            "help_mode": help_mode,
+            "documents": [],
+        }
+    )
+
+    assert result["answer"] == "I couldn't find this in my C++ knowledge base."
+    assert result["sources"] == []
+    assert result["trace"] == [f"generate: {trace_mode}, 0 sources"]
+    assert fake_llm.calls == []
