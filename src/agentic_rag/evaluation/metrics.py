@@ -225,5 +225,26 @@ def retrieval_metrics(records: list[dict], qa_rows: list[dict]) -> dict:
             "context_precision": mean(precisions),
             "solution_leak_in_retrieval": solution_leak_in_retrieval(records, hint_rows),
         }
+
+
+def compute_metrics(run_records: list[dict], qa_rows: list[dict], router_rows: list[dict]) -> dict:
+        return {
+            "splits": {
+                split: {
+                    "routing": routing_metrics(records, router_rows),
+                    "retrieval": retrieval_metrics(records, qa_rows),
+                    "loops": {
+                        "retry_distribution": retry_distribution(records),
+                        "grader_fixed_share": grader_fixed_share(records),
+                    },
+                    "latency": {
+                        "paths": path_latency(records),
+                        "nodes": node_latency(records),
+                        "tokens": token_summary(records),
+                    },
+                }
+                for split, records in group_by_split(run_records).items()
+            }
+        }
         for path, path_records in grouped.items()
     }
