@@ -141,6 +141,28 @@ def test_solution_gate_pause_can_resume_through_review_to_done():
     assert done_events[-1][1]["answer"]
 
 
+def test_document_updates_are_serialized_for_the_browser():
+    with TestClient(create_app(fake_mode=True)) as client:
+        thread_id = client.post("/threads").json()["thread_id"]
+        client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": "Write the full solution for a hash table."},
+        )
+        response = client.post(
+            f"/threads/{thread_id}/resume",
+            json={"value": {"choice": "full"}},
+        )
+
+    events = _events(response.text)
+    retrieval = next(data for event, data in events if event == "node" and data["node"] == "retrieve")
+    document = retrieval["update"]["documents"][0]
+    assert document["chunk_id"] == "demo:hash-tables"
+    assert document["source_id"] == "demo"
+    assert document["snippet"].startswith("A hash table")
+    assert "page_content" not in document
+    assert "metadata" not in document
+
+
 def test_resume_requires_pending_pause_and_message_rejects_paused_thread():
     with TestClient(create_app(fake_mode=True)) as client:
         thread_id = client.post("/threads").json()["thread_id"]
