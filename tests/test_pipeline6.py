@@ -1,0 +1,64 @@
+"""Pipeline 6 integration: pauses, resumes, and multi-turn tutoring memory."""
+
+import pytest
+from fakes import make_chunk
+from langgraph.checkpoint.memory import MemorySaver
+
+from agentic_rag.graph import builder
+from agentic_rag.graph.checkpoint import get_pending, graph_config
+from agentic_rag.graph.schemas import RouterResult
+from agentic_rag.graph.state import new_turn_input
+
+
+def _router_result(help_mode="explain", is_follow_up=False, route="retrieve"):
+    return RouterResult(
+        route=route,
+        help_mode=help_mode,
+        complexity="simple",
+        is_follow_up=is_follow_up,
+        confidence=0.95,
+        reason="scripted pipeline 6 case",
+    )
+
+
+def _passing_answer_grade(_state):
+    return {
+        "answer_grade": {
+            "passed": True,
+            "score": 1.0,
+            "grounded": True,
+            "answers_question": True,
+            "leak": None,
+            "compiles": None,
+            "reason": "",
+        },
+        "low_confidence": False,
+        "trace": ["grade_answer: passed (test)"],
+    }
+
+
+@pytest.fixture
+def pipeline6_graph(monkeypatch, fake_retriever):
+    monkeypatch.setattr(builder, "grade_answer_node", _passing_answer_grade)
+    fake_retriever.set([make_chunk("A relevant C++ data structures passage.")])
+    return builder.build_graph(checkpointer=MemorySaver())
+
+
+def test_full_solution_request_pauses_at_solution_gate(
+    pipeline6_graph,
+    fake_llm,
+    fake_retriever,
+):
+    question = "Give me the full solution to two sum."
+    thread_id = "pipeline6-solution-gate"
+    fake_llm.set([_router_result(help_mode="full_solution")])
+
+    pipeline6_graph.invoke(new_turn_input(question), graph_config(thread_id))
+
+    assert get_pending(pipeline6_graph, thread_id) == {
+        "kind": "solution_gate",
+        "problem": question,
+        "hint_level": 0,
+    }
+    assert fake_retriever.calls == []
+    assert len(fake_llm.calls) == 1
