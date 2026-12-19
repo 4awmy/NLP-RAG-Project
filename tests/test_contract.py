@@ -69,7 +69,14 @@ def test_contract_schemas_enforce_fixed_vocabularies_and_ranges():
         DocGrade(relevant=True, score=1.1, reason="Invalid score.")
 
 
-def test_stub_graph_compiles_runs_and_exposes_mermaid():
+def test_stub_graph_compiles_runs_and_exposes_mermaid(monkeypatch):
+    from agentic_rag.retrieval import store
+
+    class EmptyRetriever:
+        def invoke(self, _query):
+            return []
+
+    monkeypatch.setattr(store, "get_retriever", lambda **_kwargs: EmptyRetriever())
     graph = build_graph()
     assert graph.get_graph().draw_mermaid()
 
