@@ -230,7 +230,7 @@ def _render_page(
             output.append(_format_code_block(code_block))
             code_block.clear()
 
-    for line in lines:
+    for index, line in enumerate(lines):
         text = line.text.strip()
         normalized = " ".join(text.split()).casefold()
         if not text or _is_page_number(text) or normalized in running_headers:
@@ -239,9 +239,25 @@ def _render_page(
             continue
 
         if line.monospace_ratio > 0.7:
-            code_block.append(line)
-            previous_line = line
-            continue
+            is_short_prose_fragment = len(text) <= 2 and not code_block and bool(paragraph)
+            if is_short_prose_fragment:
+                next_line = next(
+                    (
+                        candidate
+                        for candidate in lines[index + 1 :]
+                        if candidate.text.strip()
+                        and not _is_page_number(candidate.text)
+                        and " ".join(candidate.text.split()).casefold() not in running_headers
+                    ),
+                    None,
+                )
+                is_short_prose_fragment = (
+                    next_line is not None and next_line.monospace_ratio <= 0.7
+                )
+            if not is_short_prose_fragment:
+                code_block.append(line)
+                previous_line = line
+                continue
 
         flush_code()
         if previous_line and line.top - previous_line.bottom > body_size * 2.0:
