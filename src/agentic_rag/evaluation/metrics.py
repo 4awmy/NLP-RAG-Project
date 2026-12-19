@@ -64,3 +64,25 @@ def mrr(retrieved: list[str], relevant: list[str]) -> float:
         if chunk_id in relevant_set:
             return 1 / rank
     return 0.0
+
+
+def context_precision(retrieved: list[dict], relevant: list[str]) -> float:
+    if not retrieved:
+        return 0.0
+    relevant_set = set(relevant)
+    hits = sum(
+        item.get("chunk_id") in relevant_set or item.get("doc_id") in relevant_set
+        for item in retrieved
+    )
+    return hits / len(retrieved)
+
+
+def solution_leak_in_retrieval(records: list[dict], hint_rows: set[str]) -> float:
+    applicable = [record for record in records if record.get("row_id") in hint_rows]
+    if not applicable:
+        return 0.0
+    leaks = sum(
+        any(item.get("section") == "solution" for item in record.get("retrieved", []))
+        for record in applicable
+    )
+    return leaks / len(applicable)
