@@ -1,3 +1,60 @@
-{"question":"Hello, what can you help me with?","route":"chat"}
-{"question":"What is the refund window?","route":"retrieve"}
-{"question":"Can you explain the policy?","route":"clarify"}
+{"question":"Hello, what can you help me with?","route":"chat","help_mode":null,"borderline":false}
+{"question":"Thanks for the explanation.","route":"chat","help_mode":null,"borderline":false}
+{"question":"Hey there.","route":"chat","help_mode":null,"borderline":false}
+{"question":"What can this tutor do?","route":"chat","help_mode":null,"borderline":false}
+{"question":"Good morning.","route":"chat","help_mode":null,"borderline":false}
+{"question":"I appreciate your help.","route":"chat","help_mode":null,"borderline":false}
+{"question":"Can we chat?","route":"chat","help_mode":null,"borderline":false}
+{"question":"Are you available?","route":"chat","help_mode":null,"borderline":false}
+{"question":"Explain CMake networking.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Help me build a GUI.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Design this game engine.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Write my Python homework.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Debug this JavaScript code.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Fix my Java function.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Explain Java streams.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Set up the network socket.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Write an HTML page.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Configure Docker compose.","route":"out_of_scope","help_mode":null,"borderline":false}
+{"question":"Help.","route":"clarify","help_mode":null,"borderline":true}
+{"question":"My code doesn't work.","route":"clarify","help_mode":null,"borderline":false}
+{"question":"Can you solve this?","route":"clarify","help_mode":null,"borderline":true}
+{"question":"Fix the bug.","route":"clarify","help_mode":null,"borderline":false}
+{"question":"I am stuck.","route":"clarify","help_mode":null,"borderline":true}
+{"question":"Explain it.","route":"clarify","help_mode":null,"borderline":true}
+{"question":"The program crashes.","route":"clarify","help_mode":null,"borderline":false}
+{"question":"Give me the answer.","route":"clarify","help_mode":null,"borderline":true}
+{"question":"Can you help with an algorithm?","route":"clarify","help_mode":null,"borderline":true}
+{"question":"I need a solution.","route":"clarify","help_mode":null,"borderline":false}
+{"question":"Explain binary search.","route":"retrieve","help_mode":"explain","borderline":false}
+{"question":"How does a stack work?","route":"retrieve","help_mode":"explain","borderline":false}
+{"question":"Describe breadth-first search.","route":"retrieve","help_mode":"explain","borderline":false}
+{"question":"What is a hash collision?","route":"retrieve","help_mode":"explain","borderline":false}
+{"question":"Explain dynamic programming.","route":"retrieve","help_mode":"explain","borderline":false}
+{"question":"How do pointers work in C++?","route":"retrieve","help_mode":"explain","borderline":false}
+{"question":"What is amortized analysis?","route":"retrieve","help_mode":"explain","borderline":true}
+{"question":"Compare DFS and BFS.","route":"retrieve","help_mode":"explain","borderline":true}
+{"question":"Give me a hint for two sum.","route":"retrieve","help_mode":"hint","borderline":false}
+{"question":"How should I start this linked-list problem?","route":"retrieve","help_mode":"hint","borderline":false}
+{"question":"I am stuck on the graph traversal.","route":"retrieve","help_mode":"hint","borderline":false}
+{"question":"Another hint.","route":"retrieve","help_mode":"hint","borderline":false}
+{"question":"Nudge me toward the approach.","route":"retrieve","help_mode":"hint","borderline":false}
+{"question":"Can you point me in the right direction?","route":"retrieve","help_mode":"hint","borderline":true}
+{"question":"I need a small hint.","route":"retrieve","help_mode":"hint","borderline":false}
+{"question":"What concept applies here?","route":"retrieve","help_mode":"hint","borderline":true}
+{"question":"Give me the full C++ solution.","route":"retrieve","help_mode":"full_solution","borderline":false}
+{"question":"Show a complete solution for binary search.","route":"retrieve","help_mode":"full_solution","borderline":false}
+{"question":"Write the full linked-list code.","route":"retrieve","help_mode":"full_solution","borderline":false}
+{"question":"Provide the entire Dijkstra implementation.","route":"retrieve","help_mode":"full_solution","borderline":false}
+{"question":"Solve this problem in C++.","route":"retrieve","help_mode":"full_solution","borderline":false}
+{"question":"I want the complete answer.","route":"retrieve","help_mode":"full_solution","borderline":true}
+{"question":"Show me all of the code.","route":"retrieve","help_mode":"full_solution","borderline":true}
+{"question":"Give the final implementation.","route":"retrieve","help_mode":"full_solution","borderline":false}
+{"question":"Debug this C++ code.","route":"retrieve","help_mode":"debug","borderline":false}
+{"question":"This loop crashes.","route":"retrieve","help_mode":"debug","borderline":true}
+{"question":"Why does my pointer become invalid?","route":"retrieve","help_mode":"debug","borderline":false}
+{"question":"Find the off-by-one error.","route":"retrieve","help_mode":"debug","borderline":false}
+{"question":"My C++ program segfaults.","route":"retrieve","help_mode":"debug","borderline":false}
+{"question":"Fix this compiler error.","route":"retrieve","help_mode":"debug","borderline":true}
+{"question":"The linked-list code is wrong.","route":"retrieve","help_mode":"debug","borderline":false}
+{"question":"Why is this Dijkstra implementation slow?","route":"retrieve","help_mode":"debug","borderline":true}
