@@ -270,3 +270,15 @@ def test_approved_hint_starts_the_ladder_at_level_one(pipeline6_graph, fake_llm)
 
     assert result["hint_level"] == 3
     assert result["current_problem"] == question
+
+    _script_tutoring_turn(fake_llm, "hint", "The complete solution follows.", True)
+    pipeline6_graph.invoke(new_turn_input("another hint"), graph_config(thread_id))
+
+    final_review = get_pending(pipeline6_graph, thread_id)
+    final_state = pipeline6_graph.get_state(graph_config(thread_id)).values
+    assert final_review is not None
+    assert final_review["kind"] == "review"
+    assert final_review["help_mode"] == "full_solution"
+    assert final_state["hint_level"] == 3
+    assert final_state["current_problem"] == question
+    assert any("hints exhausted" in line for line in final_state["trace"])
