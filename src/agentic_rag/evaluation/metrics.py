@@ -86,3 +86,18 @@ def solution_leak_in_retrieval(records: list[dict], hint_rows: set[str]) -> floa
         for record in applicable
     )
     return leaks / len(applicable)
+
+
+def retry_distribution(records: list[dict]) -> dict[int, int]:
+    from collections import Counter
+
+    counts = Counter(record.get("retry_count", 0) for record in records)
+    return {key: counts[key] for key in sorted(counts)}
+
+
+def grader_fixed_share(records: list[dict]) -> float:
+    retried = [record for record in records if record.get("retry_count", 0) > 0]
+    if not retried:
+        return 0.0
+    fixed = sum(bool(record.get("answer_grade", {}).get("passed")) for record in retried)
+    return fixed / len(retried)
