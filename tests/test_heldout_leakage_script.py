@@ -1,6 +1,5 @@
 import subprocess
 import sys
-from pathlib import Path
 
 
 def test_heldout_leakage_script_passes_in_current_repo():
