@@ -26,6 +26,7 @@ from agentic_rag.api.models import (
     ResumeRequest,
     StateResponse,
 )
+from agentic_rag.api.middleware import RequestLoggingMiddleware
 from agentic_rag.api.serialization import to_json_safe
 from agentic_rag.api.state import state_summary
 from agentic_rag.api.streaming import graph_event_stream
@@ -95,6 +96,7 @@ def create_app(*, fake_mode: bool | None = None) -> FastAPI:
         allow_headers=["*"],
         expose_headers=["X-Request-ID"],
     )
+    app.add_middleware(RequestLoggingMiddleware)
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

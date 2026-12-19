@@ -18,6 +18,24 @@ def test_fake_mode_health_does_not_load_provider_or_index():
     assert response.json() == {"ok": True, "index_loaded": False, "fake_mode": True}
 
 
+def test_streaming_response_has_request_id_and_one_completion_log(caplog):
+    with TestClient(create_app(fake_mode=True)) as client:
+        thread_id = client.post("/threads").json()["thread_id"]
+        with caplog.at_level(logging.INFO, logger="agentic_rag.api.middleware"):
+            response = client.post(
+                f"/threads/{thread_id}/messages",
+                json={"question": "hi"},
+            )
+
+    request_id = response.headers["x-request-id"]
+    UUID(request_id)
+    lines = [line for line in caplog.text.splitlines() if "HTTP request" in line]
+    stream_logs = [line for line in lines if f"thread_id={thread_id}" in line]
+    assert len(stream_logs) == 1
+    assert f"request_id={request_id}" in stream_logs[0]
+    assert "duration_ms=" in stream_logs[0]
+
+
 def test_thread_creation_returns_uuid_and_empty_state():
     app = create_app(fake_mode=True)
 
