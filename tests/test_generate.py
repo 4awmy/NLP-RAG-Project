@@ -1,7 +1,11 @@
+from langchain_core.messages import AIMessage
+
+from agentic_rag.graph.nodes.generate import generate_node
 from agentic_rag.graph.prompts.generate import EXPLAIN_PROMPT
 from agentic_rag.graph.prompts.generate import FULL_SOLUTION_PROMPT
 from agentic_rag.graph.prompts.generate import HINT_PROMPT
 from agentic_rag.graph.prompts.generate import DEBUG_PROMPT
+from fakes import as_text, make_chunk
 
 
 def test_explain_prompt_requires_concept_example_mistake_and_citations():
@@ -41,3 +45,44 @@ def test_debug_prompt_requires_bug_line_explanation_and_fixed_snippet():
     assert "identify the buggy line" in prompt
     assert "explain why it is wrong" in prompt
     assert "show the fixed snippet" in prompt
+
+
+def test_generate_explain_uses_numbered_context_and_returns_source_metadata(fake_llm):
+    document = make_chunk(
+        "Binary search repeatedly halves a sorted search interval.",
+        title="Searching",
+        section="body",
+        heading="Binary Search",
+        page_start=8,
+    )
+    fake_llm.set([AIMessage(content="Binary search halves the interval. [1]")])
+
+    result = generate_node(
+        {
+            "question": "Explain binary search.",
+            "current_problem": "Binary search",
+            "help_mode": "explain",
+            "documents": [document],
+        }
+    )
+
+    prompt = as_text(fake_llm.calls[0])
+    assert "Current problem:\nBinary search" in prompt
+    assert "Student question:\nExplain binary search." in prompt
+    assert "[1] Searching › body\nBinary search repeatedly halves a sorted search interval." in prompt
+    assert result == {
+        "answer": "Binary search halves the interval. [1]",
+        "sources": [
+            {
+                "n": 1,
+                "chunk_id": "test-doc:0",
+                "title": "Searching",
+                "heading": "Binary Search",
+                "section": "body",
+                "source_id": "test-source",
+                "doc_type": "book",
+                "page_start": 8,
+            }
+        ],
+        "trace": ["generate: explain, 1 sources"],
+    }

@@ -1,11 +1,76 @@
-"""Grounded answer generation integration point."""
+"""Generate grounded answers for retrieved tutoring questions."""
 
-from agentic_rag.graph.state import GraphState
+from langchain_core.documents import Document
+
+from agentic_rag import llm
+from agentic_rag.graph.prompts.generate import EXPLAIN_PROMPT
+from agentic_rag.graph.state import GraphState, SourceRef
+
+
+_SOURCE_METADATA_FIELDS = (
+    "chunk_id",
+    "title",
+    "heading",
+    "section",
+    "source_id",
+    "doc_type",
+    "display_text",
+)
+
+
+def _format_documents(documents: list[Document]) -> tuple[str, list[SourceRef]]:
+    context_parts = []
+    sources: list[SourceRef] = []
+    for number, document in enumerate(documents, start=1):
+        metadata = document.metadata
+        missing_fields = [key for key in _SOURCE_METADATA_FIELDS if key not in metadata]
+        if missing_fields:
+            missing = ", ".join(missing_fields)
+            raise ValueError(f"Retrieved document {number} is missing metadata: {missing}.")
+
+        title = metadata["title"]
+        section = metadata["section"]
+        context_parts.append(
+            f"[{number}] {title} › {section}\n{metadata['display_text']}"
+        )
+        sources.append(
+            {
+                "n": number,
+                "chunk_id": metadata["chunk_id"],
+                "title": title,
+                "heading": metadata["heading"],
+                "section": section,
+                "source_id": metadata["source_id"],
+                "doc_type": metadata["doc_type"],
+                "page_start": metadata.get("page_start"),
+            }
+        )
+    return "\n\n".join(context_parts), sources
 
 
 def generate_node(state: GraphState) -> dict:
+    help_mode = state.get("help_mode")
+    if help_mode != "explain":
+        raise ValueError(f"Unsupported help mode for generation: {help_mode!r}.")
+
+    question = state["question"]
+    documents = state.get("documents", [])
+    context, sources = _format_documents(documents)
+    prompt = EXPLAIN_PROMPT.format(
+        current_problem=state.get("current_problem") or question,
+        question=question,
+        context=context,
+        retry_feedback="No previous attempt feedback.",
+    )
+    response = llm.get_llm("generator").invoke(prompt)
+    if not isinstance(response.content, str):
+        raise TypeError("Generator model returned non-text content.")
+    answer = response.content.strip()
+    if not answer:
+        raise ValueError("Generator model returned an empty response.")
+
     return {
-        "answer": "Answer generation is not connected yet.",
-        "sources": [],
-        "trace": ["generate: stub answer (0 sources)"],
+        "answer": answer,
+        "sources": sources,
+        "trace": [f"generate: {help_mode}, {len(sources)} sources"],
     }
