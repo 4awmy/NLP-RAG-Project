@@ -206,5 +206,6 @@ def test_ta_revise_rewrites_and_generates_again_before_review(
     assert second_review["answer"] == "Revised explanation. [1]"
     assert second_review["retry_count"] == 1
     assert "rewrite #1" in "\n".join(pipeline6_graph.get_state(graph_config(thread_id)).values["trace"])
+    assert feedback in fake_llm.calls[-3]
     assert f"Your previous attempt was rejected because: {feedback}." in fake_llm.calls[-1]
     assert fake_llm.responses == []
