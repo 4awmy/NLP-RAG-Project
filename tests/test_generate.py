@@ -145,3 +145,26 @@ def test_generate_debug_passes_student_code_and_reported_error(fake_llm):
     assert "Student question:\nThis crashes with an out-of-range access." in prompt
     assert "Reported error:\nThis crashes with an out-of-range access." in prompt
     assert code in prompt
+
+
+def test_generate_retry_includes_grade_review_and_compiler_feedback(fake_llm):
+    fake_llm.set([AIMessage(content="A corrected answer. [1]")])
+
+    generate_node(
+        {
+            "question": "Explain the solution.",
+            "help_mode": "explain",
+            "documents": [make_chunk("Relevant context.")],
+            "retry_count": 1,
+            "answer_grade": {"reason": "The answer omitted a boundary case."},
+            "reviewer_feedback": "Clarify the loop invariant.",
+            "code_check": {"errors": "error: expected ';'"},
+        }
+    )
+
+    prompt = as_text(fake_llm.calls[0])
+    assert "Your previous attempt was rejected because:" in prompt
+    assert "The answer omitted a boundary case." in prompt
+    assert "Clarify the loop invariant." in prompt
+    assert "error: expected ';'" in prompt
+    assert "Fix exactly that." in prompt

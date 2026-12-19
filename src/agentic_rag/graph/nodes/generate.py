@@ -53,6 +53,27 @@ def _format_documents(documents: list[Document]) -> tuple[str, list[SourceRef]]:
     return "\n\n".join(context_parts), sources
 
 
+def _retry_feedback(state: GraphState) -> str:
+    if state.get("retry_count", 0) <= 0:
+        return "No previous attempt feedback."
+
+    answer_grade = state.get("answer_grade", {})
+    code_check = state.get("code_check", {})
+    feedback = [
+        answer_grade.get("reason", "").strip(),
+        state.get("reviewer_feedback", "").strip(),
+        code_check.get("errors", "").strip(),
+    ]
+    reasons = list(dict.fromkeys(reason for reason in feedback if reason))
+    if not reasons:
+        raise ValueError("Generator retry requires rejection feedback.")
+    return (
+        "Your previous attempt was rejected because: "
+        + "; ".join(reasons)
+        + ". Fix exactly that."
+    )
+
+
 def generate_node(state: GraphState) -> dict:
     help_mode = state.get("help_mode")
     prompt_templates = {
@@ -71,7 +92,7 @@ def generate_node(state: GraphState) -> dict:
         "current_problem": state.get("current_problem") or question,
         "question": question,
         "context": context,
-        "retry_feedback": "No previous attempt feedback.",
+        "retry_feedback": _retry_feedback(state),
     }
     if help_mode == "hint":
         prompt_values["hint_level"] = state.get("hint_level", 0)
