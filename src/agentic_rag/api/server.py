@@ -1,4 +1,4 @@
-"""FastAPI application and process entry point."""
+"""FastAPI server and process entry point."""
 
 import logging
 from contextlib import ExitStack, asynccontextmanager
@@ -163,4 +163,4 @@ app = create_app()
 def main() -> None:
     import uvicorn
 
-    uvicorn.run("agentic_rag.api.app:app", host="0.0.0.0", port=8000)
+    uvicorn.run("agentic_rag.api.server:app", host="0.0.0.0", port=8000)

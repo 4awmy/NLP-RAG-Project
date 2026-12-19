@@ -6,15 +6,15 @@ from uuid import UUID
 
 from fastapi.testclient import TestClient
 
-from agentic_rag.api.app import create_app
+from agentic_rag.api.server import create_app
 
 
 def test_fake_mode_works_without_provider_or_index(monkeypatch):
     def reject_real_dependency(*args, **kwargs):
         raise AssertionError("Fake mode must not access the real provider or index.")
 
-    monkeypatch.setattr("agentic_rag.api.app.llm.get_llm", reject_real_dependency)
-    monkeypatch.setattr("agentic_rag.api.app.store.get_vectorstore", reject_real_dependency)
+    monkeypatch.setattr("agentic_rag.api.server.llm.get_llm", reject_real_dependency)
+    monkeypatch.setattr("agentic_rag.api.server.store.get_vectorstore", reject_real_dependency)
     app = create_app(fake_mode=True)
 
     with TestClient(app) as client:
@@ -63,10 +63,10 @@ def test_api_entry_point_starts_uvicorn_on_port_8000(monkeypatch):
 
     calls = []
     monkeypatch.setattr(uvicorn, "run", lambda *args, **kwargs: calls.append((args, kwargs)))
-    importlib.import_module("agentic_rag.api.app").main()
+    importlib.import_module("agentic_rag.api.server").main()
 
     assert calls == [
-        (("agentic_rag.api.app:app",), {"host": "0.0.0.0", "port": 8000})
+        (("agentic_rag.api.server:app",), {"host": "0.0.0.0", "port": 8000})
     ]
 
 
@@ -227,7 +227,7 @@ def test_streamed_graph_failure_is_logged_and_sent_as_error(monkeypatch, caplog)
             raise RuntimeError("scripted graph failure")
 
     monkeypatch.setattr(
-        "agentic_rag.api.app.builder.build_graph",
+        "agentic_rag.api.server.builder.build_graph",
         lambda checkpointer: ExplodingGraph(),
     )
     caplog.set_level(logging.ERROR, logger="agentic_rag.api.streaming")
