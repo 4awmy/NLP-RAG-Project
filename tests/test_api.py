@@ -117,6 +117,22 @@ def test_message_stream_emits_node_updates_and_done():
     assert events[-1][1]["answer"]
 
 
+def test_raii_demo_question_returns_a_relevant_scripted_answer():
+    with TestClient(create_app(fake_mode=True)) as client:
+        thread_id = client.post("/threads").json()["thread_id"]
+        response = client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": "What is RAII?"},
+        )
+
+    events = _events(response.text)
+    review = events[-1][1]
+    assert events[-1][0] == "interrupt"
+    assert review["kind"] == "review"
+    assert "RAII ties resource lifetime to object lifetime" in review["answer"]
+    assert review["sources"][0]["chunk_id"] == "demo:raii"
+
+
 def test_solution_gate_pause_can_resume_through_review_to_done():
     with TestClient(create_app(fake_mode=True)) as client:
         thread_id = client.post("/threads").json()["thread_id"]

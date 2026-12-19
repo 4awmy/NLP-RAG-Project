@@ -26,7 +26,30 @@ _DEMO_DOCUMENTS = [
             "licence": "demo",
             "n_tokens": 11,
         },
-    )
+    ),
+    Document(
+        page_content=(
+            "RAII ties resource lifetime to object lifetime: constructors acquire resources, "
+            "and destructors release them."
+        ),
+        metadata={
+            "chunk_id": "demo:raii",
+            "title": "C++ Demo Notes",
+            "heading": "Resource acquisition is initialization",
+            "source_id": "demo",
+            "doc_type": "explanation",
+            "section": "body",
+            "display_text": (
+                "RAII ties resource lifetime to object lifetime: constructors acquire resources, "
+                "and destructors release them."
+            ),
+            "doc_id": "demo",
+            "chunk_index": 1,
+            "url": "",
+            "licence": "demo",
+            "n_tokens": 18,
+        },
+    ),
 ]
 
 
@@ -84,6 +107,11 @@ class ScriptedFakeLLM:
             answer = "Hello! I can explain DSA concepts, give hints, debug C++, and provide solutions."
         elif self.role == "generator" and "clarifying" in text.lower():
             answer = "What specific problem and expected behavior are you working with?"
+        elif self.role == "generator" and "raii" in text.lower():
+            answer = (
+                "RAII ties resource lifetime to object lifetime: constructors acquire resources "
+                "and destructors release them automatically. [1]"
+            )
         else:
             answer = (
                 "A hash table uses a hash function to map keys to buckets. "
@@ -138,4 +166,5 @@ class ScriptedFakeRuntime:
 
 class ScriptedFakeRetriever:
     def invoke(self, query: str, **kwargs: Any) -> list[Document]:
-        return list(_DEMO_DOCUMENTS)
+        document = _DEMO_DOCUMENTS[1] if "raii" in query.lower() else _DEMO_DOCUMENTS[0]
+        return [document]
