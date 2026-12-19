@@ -168,5 +168,31 @@ def group_by_split(records: list[dict]) -> dict[str, list[dict]]:
         for split in ("in_corpus", "held_out"):
             result[split] = [record for record in records if record.get("split") == split]
         return result
+
+
+def routing_metrics(records: list[dict], expected_rows: list[dict]) -> dict:
+        expected_by_question = {row["question"]: row for row in expected_rows}
+        classified = []
+        for record in records:
+            expected = expected_by_question.get(record.get("question"), {})
+            if expected:
+                classified.append({
+                    "question": record.get("question"),
+                    "route": expected.get("route"),
+                    "predicted_route": record.get("route"),
+                    "borderline": expected.get("borderline", False),
+                })
+        return {
+            "route_accuracy": accuracy(
+                [row["predicted_route"] for row in classified],
+                [row["route"] for row in classified],
+            ),
+            "route_macro_f1": macro_f1(
+                [row["predicted_route"] for row in classified],
+                [row["route"] for row in classified],
+            ),
+            "borderline_accuracy": borderline_accuracy(classified),
+            "confusion": confusion_counts(classified),
+        }
         for path, path_records in grouped.items()
     }
