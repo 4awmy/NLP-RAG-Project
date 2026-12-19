@@ -101,3 +101,19 @@ def grader_fixed_share(records: list[dict]) -> float:
         return 0.0
     fixed = sum(bool(record.get("answer_grade", {}).get("passed")) for record in retried)
     return fixed / len(retried)
+
+
+def percentile(values: list[float], quantile: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * quantile
+    lower = int(position)
+    upper = min(lower + 1, len(ordered) - 1)
+    fraction = position - lower
+    return ordered[lower] + (ordered[upper] - ordered[lower]) * fraction
+
+
+def latency_summary(records: list[dict]) -> dict[str, float]:
+    values = [float(record.get("latency_ms", 0.0)) for record in records]
+    return {"p50": percentile(values, 0.50), "p95": percentile(values, 0.95)}
