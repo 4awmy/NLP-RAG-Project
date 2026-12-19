@@ -132,4 +132,6 @@ def test_full_graph_never_clarifies_twice_even_after_an_empty_reply(fake_llm, fa
     routers = [line for line in result["trace"] if line.startswith("router:")]
     assert routers[-1].startswith("router: retrieve")
     assert "already clarified" in routers[-1]
+    assert get_pending(graph, "empty-reply")["kind"] == "review"
+    graph.invoke(Command(resume={"action": "approve"}), config)
     assert get_pending(graph, "empty-reply") is None

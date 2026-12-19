@@ -6,9 +6,10 @@ A conversation thread must start every new question with a fresh trace while kee
 tutoring memory.
 """
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command
 
 from agentic_rag.graph.builder import build_graph
-from agentic_rag.graph.checkpoint import graph_config
+from agentic_rag.graph.checkpoint import get_pending, graph_config
 from agentic_rag.graph.names import DELIVER, ROUTER
 from agentic_rag.graph.schemas import RouterResult
 from agentic_rag.graph.state import new_turn_input
@@ -26,6 +27,8 @@ def test_graph_runs_end_to_end_with_only_the_router_calling_a_model(fake_llm, fa
     result = graph.invoke(new_turn_input("Explain binary search"), graph_config("student-1"))
 
     assert result["trace"][0].startswith(f"{ROUTER}:")
+    assert get_pending(graph, "student-1")["kind"] == "review"
+    result = graph.invoke(Command(resume={"action": "approve"}), graph_config("student-1"))
     assert result["trace"][-1].startswith(f"{DELIVER}:")
     assert len(fake_llm.calls) == 1
     assert fake_retriever.calls
