@@ -117,3 +117,22 @@ def percentile(values: list[float], quantile: float) -> float:
 def latency_summary(records: list[dict]) -> dict[str, float]:
     values = [float(record.get("latency_ms", 0.0)) for record in records]
     return {"p50": percentile(values, 0.50), "p95": percentile(values, 0.95)}
+
+
+def path_latency(records: list[dict]) -> dict[str, dict[str, float]]:
+    grouped: dict[str, list[dict]] = {}
+    for record in records:
+        route = record.get("route") or "unknown"
+        path = record.get("help_mode") if route == "retrieve" else route
+        grouped.setdefault(str(path), []).append(record)
+    return {path: latency_summary(path_records) for path, path_records in grouped.items()}
+
+
+def node_latency(records: list[dict]) -> dict[str, float]:
+    import statistics
+
+    totals: dict[str, list[float]] = {}
+    for record in records:
+        for node, duration in record.get("node_latency_ms", {}).items():
+            totals.setdefault(node, []).append(float(duration))
+    return {node: statistics.mean(values) for node, values in totals.items()}
