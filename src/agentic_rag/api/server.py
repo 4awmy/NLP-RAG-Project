@@ -1,6 +1,7 @@
 """FastAPI server and process entry point."""
 
 import logging
+import os
 from contextlib import ExitStack, asynccontextmanager
 from typing import AsyncIterator
 from unittest.mock import patch
@@ -163,4 +164,5 @@ app = create_app()
 def main() -> None:
     import uvicorn
 
-    uvicorn.run("agentic_rag.api.server:app", host="0.0.0.0", port=8000)
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("agentic_rag.api.server:app", host="0.0.0.0", port=port)
