@@ -59,7 +59,7 @@ def rewrite_lines(result: dict) -> list[str]:
 
 
 def test_relevant_documents_go_straight_to_generate(run_turn, fake_retriever):
-    result = run_turn(grades(True))
+    result = run_turn([*grades(True), AIMessage(content="Generated answer. [1]")])
 
     assert rewrite_lines(result) == []
     assert result["retry_count"] == 0
@@ -69,7 +69,14 @@ def test_relevant_documents_go_straight_to_generate(run_turn, fake_retriever):
 
 
 def test_one_failure_then_relevant_means_one_rewrite(run_turn, fake_retriever):
-    result = run_turn([*grades(False), AIMessage(content="dangling pointer freed memory"), *grades(True)])
+    result = run_turn(
+        [
+            *grades(False),
+            AIMessage(content="dangling pointer freed memory"),
+            *grades(True),
+            AIMessage(content="Generated answer. [1]"),
+        ]
+    )
 
     assert rewrite_lines(result) == ['rewrite #1: "dangling pointer freed memory"']
     assert result["retry_count"] == 1
@@ -96,7 +103,14 @@ def test_failing_every_time_stops_after_max_retries_with_low_confidence(run_turn
 
 
 def test_the_question_itself_is_never_rewritten(run_turn):
-    result = run_turn([*grades(False), AIMessage(content="dangling pointer freed memory"), *grades(True)])
+    result = run_turn(
+        [
+            *grades(False),
+            AIMessage(content="dangling pointer freed memory"),
+            *grades(True),
+            AIMessage(content="Generated answer. [1]"),
+        ]
+    )
 
     assert result["question"] == "What is a dangling pointer?"
     assert result["search_query"] == "dangling pointer freed memory"

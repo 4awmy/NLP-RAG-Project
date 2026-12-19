@@ -7,7 +7,17 @@ from langgraph.checkpoint.memory import MemorySaver
 
 from agentic_rag.graph.builder import build_graph
 from agentic_rag.graph.checkpoint import get_pending, graph_config
-from agentic_rag.graph.names import DELIVER, REVIEW
+from agentic_rag.graph.names import (
+    CHECK_CODE,
+    DELIVER,
+    GENERATE,
+    GRADE_ANSWER,
+    GRADE_DOCS,
+    REVIEW,
+    RETRIEVE,
+    REWRITE,
+    ROUTER,
+)
 from agentic_rag.graph.schemas import DocGrade, RouterResult
 from agentic_rag.graph.state import (
     PER_TURN_DEFAULTS,
@@ -83,7 +93,11 @@ def test_stub_graph_compiles_runs_and_exposes_mermaid(monkeypatch, fake_llm):
 
     result = graph.invoke(new_turn_input("Explain linked lists"), graph_config("contract"))
     assert get_pending(graph, "contract")["kind"] == "review"
-    assert result["answer"] == "Answer generation is not connected yet."
+    assert result["answer"] == (
+        "⚠️ Low confidence: limited supporting material.\n\n"
+        "I couldn't find this in my C++ knowledge base."
+    )
+    assert result["sources"] == []
 
     result = graph.invoke(Command(resume={"action": "approve"}), graph_config("contract"))
     trace_nodes = [
