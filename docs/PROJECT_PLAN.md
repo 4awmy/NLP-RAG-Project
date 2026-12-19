@@ -61,7 +61,7 @@ Update this table (and the mark on the stage heading) in the PR that finishes a 
 | 5.3 | Omar | ✅ | #35 | Answer grader (rule-first leak check, then the model), answer loop, pipeline 5 test with real g++ |
 | 6.1 | Omar | ✅ | #27 | SQLite checkpointer, graph_config, get_pending; build_graph() defaults to SQLite |
 | 6.2 | Abdulrahman | ✅ | #32 | TA review pause (approve / edit / revise), deliver raises hint_level after a hint |
-| 6.3 | Ziad | ⬜ | - | HITL and multi-turn test suite |
+| 6.3 | Ziad | ✅ | - | HITL and multi-turn test suite |
 | 7.1 | Ziad | ⬜ | - | FastAPI server with SSE |
 | 7.2 | Omar | ⬜ | - | Next.js shell, streaming client, trace panel |
 | 7.3 | Abdulrahman | ⬜ | - | Pause panels and end-to-end tests |
@@ -855,7 +855,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 3. **`nodes/deliver.py`:** in hint mode return `hint_level + 1`. Trace: `deliver: sent (hint level now 2)`.
 4. **Tests:** all 3 decisions plus a malformed one; deliver increments only for hints; after `revise`, `reviewer_feedback` reaches `rewrite`.
 
-### 6.3 Last: Ziad, HITL and multi-turn test suite (Day 16–17) ⬜
+### 6.3 Last: Ziad, HITL and multi-turn test suite (Day 16–17) ✅
 **Waits on:** 6.2 (hard), 3.2 (hard). **Hands off:** proof that every pause works, which the API (7.1) and the evaluation harness (8.1) rely on.
 
 `tests/test_pipeline6.py`, on the real graph with fakes:
