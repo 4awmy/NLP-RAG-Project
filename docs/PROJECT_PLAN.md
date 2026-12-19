@@ -39,7 +39,7 @@ This is the **only** planning document. It replaces `TEAM_PLAN.md` and `TASKS.md
 
 ## Progress tracker
 
-Last updated: 2026-12-19. 17 of 27 stages done. ✅ done, 🟡 in progress, ⬜ not started.
+Last updated: 2026-12-19. 18 of 27 stages done. ✅ done, 🟡 in progress, ⬜ not started.
 Update this table (and the mark on the stage heading) in the PR that finishes a stage.
 
 | Stage | Owner | Status | PRs | Notes |
@@ -62,7 +62,7 @@ Update this table (and the mark on the stage heading) in the PR that finishes a 
 | 6.1 | Omar | ✅ | #27 | SQLite checkpointer, graph_config, get_pending; build_graph() defaults to SQLite |
 | 6.2 | Abdulrahman | ✅ | #32 | TA review pause (approve / edit / revise), deliver raises hint_level after a hint |
 | 6.3 | Ziad | ✅ | - | HITL and multi-turn test suite |
-| 7.1 | Ziad | ⬜ | - | FastAPI server with SSE |
+| 7.1 | Ziad | ✅ | - | FastAPI SSE API, scripted fake mode, TestClient contract coverage; ADR: [SSE over WebSockets](decisions/7.1-sse-over-websockets.md) |
 | 7.2 | Omar | ⬜ | - | Next.js shell, streaming client, trace panel |
 | 7.3 | Abdulrahman | ⬜ | - | Pause panels and end-to-end tests |
 | 8.1 | Abdulrahman | 🟡 | - | Eval datasets started: router.jsonl 3 of 60 rows, qa.jsonl 1 of 40; harness not started |
@@ -876,7 +876,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 
 **Goal:** a streaming web app where you can watch the agent think. **Depends on:** pipeline 6.
 
-### 7.1 First: Ziad, FastAPI server with SSE streaming (Day 13–15) ⬜
+### 7.1 First: Ziad, FastAPI server with SSE streaming (Day 13–15) ✅
 **Waits on:** 6.1 (*soft*; use `MemorySaver`). **Hands off:** the API in 3.5, running on port 8000, plus a fake mode.
 
 1. **`api/server.py`:**
@@ -889,7 +889,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
      - an exception → `event: error`, and log it with the thread ID
    - **`GET /threads/{id}/state`:** uses `get_pending`.
    - **`GET /health`.**
-2. **`api/serialize.py`:** `to_json_safe` converts `Document`s to `{title, source, doc_type, section, snippet[:300]}` and drops anything else that isn't serialisable.
+2. **`api/serialize.py`:** `to_json_safe` emits the `DocumentOut` shape from contract §10 with a 300-character snippet and drops values that are not JSON-serialisable.
 3. **`CORSMiddleware`** with `settings.cors_origins`. Add a request ID header, and log one line per request: thread ID, path, duration.
 4. **Fake mode:** `FAKE_MODE=true` builds the graph with **scripted** fakes, so a fixed set of demo questions produces the same answers and pauses every time, without an API key. Playwright (7.3) and CI use this.
 5. **Entry point:** `agentic-rag-api` runs `uvicorn` on port 8000.
@@ -901,7 +901,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
    - `/state` shows the pending pause
    - an error inside a node becomes an `error` event, not a 500
 7. Delete the old Streamlit stub `src/agentic_rag/ui/`.
-8. **ADR:** "SSE over WebSockets."
+8. **ADR:** [SSE over WebSockets](decisions/7.1-sse-over-websockets.md).
 
 **Done when:** `curl -N -X POST localhost:8000/threads/<id>/messages -H "Content-Type: application/json" -d '{"question":"what is RAII?"}'` streams events live.
 
