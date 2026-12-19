@@ -38,7 +38,10 @@ export default function Home() {
           <span className="hidden text-sm text-muted sm:inline">teaching assistant for DSA in C++</span>
         </div>
         <div className="flex items-center gap-2 text-sm">
-          <span className="hidden items-center gap-2 rounded-full border border-line px-3 py-1 font-mono text-xs text-muted md:inline-flex">
+          <span
+            aria-live="polite"
+            className="hidden items-center gap-2 rounded-full border border-line px-3 py-1 font-mono text-xs text-muted md:inline-flex"
+          >
             <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
             {status.text}
           </span>
