@@ -1,3 +1,4 @@
+import importlib
 import json
 import logging
 from types import SimpleNamespace
@@ -44,6 +45,18 @@ def test_configured_cors_origin_can_read_request_id():
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
     assert "x-request-id" in response.headers["access-control-expose-headers"].lower()
     UUID(response.headers["x-request-id"])
+
+
+def test_api_entry_point_starts_uvicorn_on_port_8000(monkeypatch):
+    import uvicorn
+
+    calls = []
+    monkeypatch.setattr(uvicorn, "run", lambda *args, **kwargs: calls.append((args, kwargs)))
+    importlib.import_module("agentic_rag.api.app").main()
+
+    assert calls == [
+        (("agentic_rag.api.app:app",), {"host": "0.0.0.0", "port": 8000})
+    ]
 
 
 def test_thread_creation_returns_uuid_and_empty_state():
