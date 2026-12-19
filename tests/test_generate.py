@@ -240,18 +240,23 @@ def test_generate_retry_includes_grade_review_and_compiler_feedback(fake_llm):
     assert "Fix exactly that." in prompt
 
 
-def test_generate_rejects_retry_without_any_feedback(fake_llm):
-    with pytest.raises(ValueError, match="retry requires rejection feedback"):
-        generate_node(
-            {
-                "question": "Explain the solution.",
-                "help_mode": "explain",
-                "documents": [make_chunk("Relevant context.")],
-                "retry_count": 1,
-            }
-        )
+def test_generate_after_retrieval_retry_without_answer_feedback_is_first_generation(
+    fake_llm,
+):
+    fake_llm.set([AIMessage(content="A grounded answer. [1]")])
 
-    assert fake_llm.calls == []
+    generate_node(
+        {
+            "question": "Explain the solution.",
+            "help_mode": "explain",
+            "documents": [make_chunk("Relevant context.")],
+            "retry_count": 1,
+        }
+    )
+
+    prompt = as_text(fake_llm.calls[0])
+    assert "No previous answer rejection feedback." in prompt
+    assert "Your previous attempt was rejected because:" not in prompt
 
 
 @pytest.mark.parametrize(

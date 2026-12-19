@@ -54,9 +54,6 @@ def _format_documents(documents: list[Document]) -> tuple[str, list[SourceRef]]:
 
 
 def _retry_feedback(state: GraphState) -> str:
-    if state.get("retry_count", 0) <= 0:
-        return "No previous attempt feedback."
-
     answer_grade = state.get("answer_grade", {})
     code_check = state.get("code_check", {})
     feedback = [
@@ -66,7 +63,7 @@ def _retry_feedback(state: GraphState) -> str:
     ]
     reasons = list(dict.fromkeys(reason for reason in feedback if reason))
     if not reasons:
-        raise ValueError("Generator retry requires rejection feedback.")
+        return "No previous answer rejection feedback."
     return (
         "Your previous attempt was rejected because: "
         + "; ".join(reasons)
