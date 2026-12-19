@@ -253,6 +253,12 @@ def build_index(
     cache_dir: str | Path | None = None,
 ) -> dict:
     """Build the FAISS index from the knowledge base and return the metadata it wrote."""
+    eval_root = (REPO_ROOT / "data" / "eval").resolve()
+    if documents:
+        for document in documents:
+            source = Path(str(document.metadata.get("source", ""))).resolve()
+            if source.is_relative_to(eval_root):
+                raise ValueError("Cannot index documents under data/eval/")
     if embeddings is None:
         embeddings = llm.get_embeddings()
     if index_dir is None:
