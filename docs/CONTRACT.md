@@ -1,4 +1,4 @@
-# Shared Contract v1.1
+# Shared Contract v1.2
 
 > **The single source of truth** for every name, type and message that crosses from one person's code into another's. If this file and `PROJECT_PLAN.md` disagree, **this file wins**.
 >
@@ -412,7 +412,7 @@ class ChunkMetadata(DocMetadata):        # added by chunking (2.2) on every chun
     display_text: str                    # the chunk without the contextual header (shown to users)
 ```
 
-- The `page_content` that gets embedded = `f"{title} › {chapter or ''} › {heading}\n\n{display_text}"`.
+- The `page_content` that gets embedded = `contextual_header(metadata) + "\n\n" + display_text`. `contextual_header` joins the **non-empty** values of `title`, `chapter` and `heading` with `" › "`, and skips a value equal to the one before it. Examples: `Competitive Programmer's Handbook › Introduction › C++ code template` (book), `Pair With Target Sum › Hint 1` (problem, no chapter), `Binary Search` (article whose heading equals its title).
 - Code inside a document is always fenced as ```` ```cpp ````.
 - Anything under `data/eval/` is **never** indexed.
 
@@ -689,3 +689,4 @@ Inside your own nodes and files you can do anything. The contract only covers wh
 |---|---|---|
 | v1.0 | 2026-12-16 | First version |
 | v1.1 | 2026-12-18 | Import `TypedDict`, `Required` and `NotRequired` from `typing_extensions`, not `typing`. Pydantic (used by LangGraph to build the graph's schemas) rejects `typing.TypedDict` on Python 3.11, which we support. No field or type changed. |
+| v1.2 | 2026-12-19 | Contextual header (section 6): skip empty parts and a part equal to the previous one, instead of the f-string that left empty `›  ›` gaps for problems and articles. No field or type changed. |
