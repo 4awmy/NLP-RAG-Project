@@ -29,7 +29,9 @@ export function SolutionGate({
       <p className="mt-2 font-medium">
         You haven&apos;t tried any hints for this problem yet. Want one first?
       </p>
-      <p className="mt-1 text-sm text-muted">{pending.problem}</p>
+      <p className="mt-1 text-sm text-muted" aria-live="polite">
+        {pending.problem} · current hint level {pending.hint_level}
+      </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
