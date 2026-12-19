@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from agentic_rag.ingestion.pdf import load_pdf_documents
+from agentic_rag.ingestion.pdf import _Line, _render_page, load_pdf_documents
 
 
 SOURCE = {
@@ -13,6 +13,47 @@ SOURCE = {
     "skip_pages": [],
 }
 SAMPLE_PDF = Path(__file__).parent / "data" / "sample.pdf"
+
+
+def _line(text, top, monospace=False):
+    characters = [
+        {
+            "text": character,
+            "x0": 10 + index * 6,
+            "x1": 16 + index * 6,
+            "top": top,
+            "bottom": top + 10,
+            "size": 10,
+            "fontname": "Courier" if monospace else "Times",
+        }
+        for index, character in enumerate(text)
+    ]
+    return _Line(
+        page_number=1,
+        page_height=1000,
+        top=top,
+        bottom=top + 10,
+        text=text,
+        font_size=10,
+        monospace_ratio=1 if monospace else 0,
+        bold_ratio=0,
+        characters=characters,
+    )
+
+
+def test_pdf_parser_keeps_short_monospace_fragments_inside_prose():
+    for fragment in ("w", "w2"):
+        lines = [
+            _line("The value is 2^", 20),
+            _line(fragment, 35, monospace=True),
+            _line("− 1.", 50),
+        ]
+
+        rendered = _render_page(lines, set(), body_size=10, largest_heading_size=10)
+
+        assert len(rendered) == 1
+        assert "```cpp" not in rendered[0]
+        assert fragment in rendered[0]
 
 
 def test_pdf_parser_extracts_chapters_code_and_page_metadata():
