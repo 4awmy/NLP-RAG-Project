@@ -1,4 +1,6 @@
 import json
+import logging
+from types import SimpleNamespace
 from uuid import UUID
 
 from fastapi.testclient import TestClient
@@ -116,3 +118,33 @@ def test_resume_requires_pending_pause_and_message_rejects_paused_thread():
 
     assert no_pause.status_code == 409
     assert paused_message.status_code == 409
+
+
+def test_streamed_graph_failure_is_logged_and_sent_as_error(monkeypatch, caplog):
+    class ExplodingGraph:
+        def get_state(self, config):
+            return SimpleNamespace(values={}, next=(), tasks=())
+
+        def stream(self, graph_input, config, stream_mode):
+            yield {"router": {"trace": ["router: started"]}}
+            raise RuntimeError("scripted graph failure")
+
+    monkeypatch.setattr(
+        "agentic_rag.api.app.builder.build_graph",
+        lambda checkpointer: ExplodingGraph(),
+    )
+    caplog.set_level(logging.ERROR, logger="agentic_rag.api.streaming")
+    with TestClient(create_app(fake_mode=True)) as client:
+        thread_id = client.post("/threads").json()["thread_id"]
+        response = client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": "hi"},
+        )
+
+    events = _events(response.text)
+    assert events[-1] == (
+        "error",
+        {"message": "scripted graph failure", "node": "router"},
+    )
+    assert sum(name in {"interrupt", "done", "error"} for name, _ in events) == 1
+    assert thread_id in caplog.text
