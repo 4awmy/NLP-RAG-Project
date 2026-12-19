@@ -1,3 +1,4 @@
+import json
 from uuid import UUID
 
 from fastapi.testclient import TestClient
@@ -36,3 +37,27 @@ def test_unknown_thread_state_returns_not_found():
         response = client.get("/threads/not-a-thread/state")
 
     assert response.status_code == 404
+
+
+def _events(response_text: str) -> list[tuple[str, dict]]:
+    events = []
+    for frame in response_text.strip().split("\n\n"):
+        event_line, data_line = frame.splitlines()
+        events.append((event_line.removeprefix("event: "), json.loads(data_line.removeprefix("data: "))))
+    return events
+
+
+def test_message_stream_emits_node_updates_and_done():
+    with TestClient(create_app(fake_mode=True)) as client:
+        thread_id = client.post("/threads").json()["thread_id"]
+        response = client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": "hi"},
+        )
+
+    events = _events(response.text)
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert any(event == "node" and data["node"] == "router" for event, data in events)
+    assert events[-1][0] == "done"
+    assert events[-1][1]["answer"]
