@@ -57,6 +57,14 @@ def run(
     limit: int | None = None,
 ) -> str:
     """Run rows through a scripted fake runtime and write RunRecords."""
+    if graph not in {"agentic", "baseline"}:
+        raise ValueError("graph must be 'agentic' or 'baseline'")
+    if split not in {None, "in_corpus", "held_out"}:
+        raise ValueError("split must be 'in_corpus', 'held_out', or None")
+    if limit is not None and limit < 0:
+        raise ValueError("limit must be non-negative")
+    if not Path(dataset).is_file():
+        raise FileNotFoundError(dataset)
     runtime = ScriptedFakeRuntime()
     llm_get_llm = llm.get_llm
     store_get_retriever = store.get_retriever
