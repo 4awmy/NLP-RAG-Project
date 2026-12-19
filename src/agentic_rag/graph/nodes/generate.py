@@ -110,14 +110,17 @@ def generate_node(state: GraphState) -> dict:
         }
 
     context, sources = _format_documents(documents)
-    prompt_values = {
+    prompt_values: dict[str, str | int] = {
         "current_problem": state.get("current_problem") or question,
         "question": question,
         "context": context,
         "retry_feedback": _retry_feedback(state),
     }
     if help_mode == "hint":
-        prompt_values["hint_level"] = state.get("hint_level", 0)
+        hint_level = state.get("hint_level", 0)
+        if type(hint_level) is not int or hint_level not in {0, 1, 2}:
+            raise ValueError(f"Hint generation requires a level from 0 to 2, got {hint_level!r}.")
+        prompt_values["hint_level"] = hint_level
     if help_mode == "debug":
         student_code = state.get("student_code", "")
         if not student_code:

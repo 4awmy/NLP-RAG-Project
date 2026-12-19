@@ -111,6 +111,20 @@ def test_generate_hint_uses_requested_hint_level_and_forbids_cpp_code(fake_llm):
     assert result["trace"] == ["generate: hint (level 1), 1 sources"]
 
 
+def test_generate_hint_rejects_levels_outside_supported_ladder(fake_llm):
+    with pytest.raises(ValueError, match="level from 0 to 2"):
+        generate_node(
+            {
+                "question": "Can I have another hint?",
+                "help_mode": "hint",
+                "hint_level": 3,
+                "documents": [make_chunk("Relevant context.")],
+            }
+        )
+
+    assert fake_llm.calls == []
+
+
 def test_generate_full_solution_selects_complete_cpp17_prompt(fake_llm):
     fake_llm.set([AIMessage(content="```cpp\nint main() { return 0; }\n```")])
 
