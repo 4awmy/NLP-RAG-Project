@@ -148,6 +148,19 @@ def test_generate_debug_passes_student_code_and_reported_error(fake_llm):
     assert code in prompt
 
 
+def test_generate_debug_requires_student_code(fake_llm):
+    with pytest.raises(ValueError, match="requires student code"):
+        generate_node(
+            {
+                "question": "This crashes.",
+                "help_mode": "debug",
+                "documents": [make_chunk("Relevant context.")],
+            }
+        )
+
+    assert fake_llm.calls == []
+
+
 def test_generate_retry_includes_grade_review_and_compiler_feedback(fake_llm):
     fake_llm.set([AIMessage(content="A corrected answer. [1]")])
 
