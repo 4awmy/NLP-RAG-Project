@@ -1,4 +1,5 @@
 import pytest
+from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
 
 from agentic_rag.graph.nodes.generate import generate_node
@@ -119,6 +120,19 @@ def test_generate_hint_rejects_levels_outside_supported_ladder(fake_llm):
                 "help_mode": "hint",
                 "hint_level": 3,
                 "documents": [make_chunk("Relevant context.")],
+            }
+        )
+
+    assert fake_llm.calls == []
+
+
+def test_generate_rejects_documents_without_source_metadata(fake_llm):
+    with pytest.raises(ValueError, match="Retrieved document 1 is missing metadata"):
+        generate_node(
+            {
+                "question": "Explain the concept.",
+                "help_mode": "explain",
+                "documents": [Document(page_content="Unlabeled text.", metadata={})],
             }
         )
 
