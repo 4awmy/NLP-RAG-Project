@@ -282,3 +282,36 @@ def test_approved_hint_starts_the_ladder_at_level_one(pipeline6_graph, fake_llm)
     assert final_state["hint_level"] == 3
     assert final_state["current_problem"] == question
     assert any("hints exhausted" in line for line in final_state["trace"])
+
+
+def test_new_problem_resets_hint_ladder_after_two_hints(pipeline6_graph, fake_llm):
+    thread_id = "pipeline6-new-problem"
+    original_problem = "Give me a hint for two sum."
+
+    _script_tutoring_turn(fake_llm, "hint", "Consider a map.")
+    pipeline6_graph.invoke(new_turn_input(original_problem), graph_config(thread_id))
+    pipeline6_graph.invoke(
+        Command(resume={"action": "approve"}),
+        graph_config(thread_id),
+    )
+
+    _script_tutoring_turn(fake_llm, "hint", "Think about complements.", True)
+    pipeline6_graph.invoke(new_turn_input("another hint"), graph_config(thread_id))
+    pipeline6_graph.invoke(
+        Command(resume={"action": "approve"}),
+        graph_config(thread_id),
+    )
+    assert pipeline6_graph.get_state(graph_config(thread_id)).values["hint_level"] == 2
+
+    new_problem = "Give me a hint for binary search."
+    _script_tutoring_turn(fake_llm, "hint", "Check the middle element.")
+    pipeline6_graph.invoke(new_turn_input(new_problem), graph_config(thread_id))
+
+    pending = get_pending(pipeline6_graph, thread_id)
+    state = pipeline6_graph.get_state(graph_config(thread_id)).values
+    assert pending is not None
+    assert pending["kind"] == "review"
+    assert pending["help_mode"] == "hint"
+    assert state["current_problem"] == new_problem
+    assert state["hint_level"] == 0
+    assert "current hint level is 0" in fake_llm.calls[-1].lower()
