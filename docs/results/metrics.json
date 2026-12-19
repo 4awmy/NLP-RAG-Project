@@ -3,10 +3,10 @@
   "graph": null,
   "routing": {
     "n": 60,
-    "route_accuracy": 1.0,
-    "help_mode_accuracy": 1.0,
-    "macro_f1": 1.0,
-    "borderline_accuracy": 1.0,
+    "route_accuracy": 0.7,
+    "help_mode_accuracy": 0.90625,
+    "macro_f1": 0.7837528604118993,
+    "borderline_accuracy": 0.5333333333333333,
     "confusion": {
       "labels": [
         "chat",
@@ -36,8 +36,8 @@
         [
           0,
           0,
-          0,
-          32
+          18,
+          14
         ]
       ]
     }
