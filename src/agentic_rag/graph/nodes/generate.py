@@ -3,7 +3,7 @@
 from langchain_core.documents import Document
 
 from agentic_rag import llm
-from agentic_rag.graph.prompts.generate import EXPLAIN_PROMPT
+from agentic_rag.graph.prompts.generate import EXPLAIN_PROMPT, HINT_PROMPT
 from agentic_rag.graph.state import GraphState, SourceRef
 
 
@@ -50,18 +50,25 @@ def _format_documents(documents: list[Document]) -> tuple[str, list[SourceRef]]:
 
 def generate_node(state: GraphState) -> dict:
     help_mode = state.get("help_mode")
-    if help_mode != "explain":
+    prompt_templates = {
+        "explain": EXPLAIN_PROMPT,
+        "hint": HINT_PROMPT,
+    }
+    if help_mode not in prompt_templates:
         raise ValueError(f"Unsupported help mode for generation: {help_mode!r}.")
 
     question = state["question"]
     documents = state.get("documents", [])
     context, sources = _format_documents(documents)
-    prompt = EXPLAIN_PROMPT.format(
-        current_problem=state.get("current_problem") or question,
-        question=question,
-        context=context,
-        retry_feedback="No previous attempt feedback.",
-    )
+    prompt_values = {
+        "current_problem": state.get("current_problem") or question,
+        "question": question,
+        "context": context,
+        "retry_feedback": "No previous attempt feedback.",
+    }
+    if help_mode == "hint":
+        prompt_values["hint_level"] = state.get("hint_level", 0)
+    prompt = prompt_templates[help_mode].format(**prompt_values)
     response = llm.get_llm("generator").invoke(prompt)
     if not isinstance(response.content, str):
         raise TypeError("Generator model returned non-text content.")

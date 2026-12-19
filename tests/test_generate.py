@@ -86,3 +86,25 @@ def test_generate_explain_uses_numbered_context_and_returns_source_metadata(fake
         ],
         "trace": ["generate: explain, 1 sources"],
     }
+
+
+def test_generate_hint_uses_requested_hint_level_and_forbids_cpp_code(fake_llm):
+    document = make_chunk("Binary search halves the interval.")
+    fake_llm.set([AIMessage(content="Look at how the search interval changes.")])
+
+    result = generate_node(
+        {
+            "question": "Can I have another hint?",
+            "current_problem": "Binary search",
+            "help_mode": "hint",
+            "hint_level": 1,
+            "documents": [document],
+        }
+    )
+
+    prompt = as_text(fake_llm.calls[0])
+    assert "current hint level is 1" in prompt.lower()
+    assert "never include c++ code" in prompt.lower()
+    assert "algorithm's steps in words" in prompt.lower()
+    assert result["answer"] == "Look at how the search interval changes."
+    assert result["trace"] == ["generate: hint, 1 sources"]
