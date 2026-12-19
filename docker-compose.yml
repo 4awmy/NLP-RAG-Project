@@ -1,0 +1,51 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      FAKE_MODE: ${FAKE_MODE:-false}
+      INDEX_DIR: /app/data/index
+      CHECKPOINT_PATH: /app/data/checkpoints/checkpoints.sqlite
+    volumes:
+      - ./data/index:/app/data/index
+      - ./data/checkpoints:/app/data/checkpoints
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build:
+      context: ./web
+      dockerfile: ../docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  index:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    profiles:
+      - index
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      INDEX_DIR: /app/data/index
+    volumes:
+      - ./data/index:/app/data/index
+      - ./data/raw:/app/data/raw
+    command: ["sh", "-c", "python scripts/download_data.py && agentic-rag-index"]

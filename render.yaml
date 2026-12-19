@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: agentic-rag-api
+    runtime: docker
+    dockerfilePath: docker/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: FAKE_MODE
+        value: "false"
+      - key: LLM_PROVIDER
+        value: openai
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: MODEL_NAME
+        value: gemini-3.5-flash-lite
+      - key: ROUTER_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GRADER_MODEL
+        value: gemini-3.5-flash-lite
+      - key: JUDGE_MODEL
+        value: gemini-3.5-flash-lite
+      - key: EMBED_MODEL
+        value: gemini-embedding-001
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: agentic-rag-web
+    runtime: docker
+    dockerfilePath: docker/web.Dockerfile
+    dockerContext: web
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
