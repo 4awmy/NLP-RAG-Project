@@ -7,6 +7,9 @@
 import { useState } from "react";
 
 import { Chat } from "@/components/Chat";
+import { ClarifyBox } from "@/components/ClarifyBox";
+import { ReviewPanel } from "@/components/ReviewPanel";
+import { SolutionGate } from "@/components/SolutionGate";
 import { TracePanel } from "@/components/TracePanel";
 import { type Status, useTutor } from "@/hooks/useTutor";
 
@@ -35,7 +38,10 @@ export default function Home() {
           <span className="hidden text-sm text-muted sm:inline">teaching assistant for DSA in C++</span>
         </div>
         <div className="flex items-center gap-2 text-sm">
-          <span className="hidden items-center gap-2 rounded-full border border-line px-3 py-1 font-mono text-xs text-muted md:inline-flex">
+          <span
+            aria-live="polite"
+            className="hidden items-center gap-2 rounded-full border border-line px-3 py-1 font-mono text-xs text-muted md:inline-flex"
+          >
             <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
             {status.text}
           </span>
@@ -76,16 +82,26 @@ export default function Home() {
 
             {/* Pause slots, rendered by pending.kind (CONTRACT.md §5): */}
             {pending?.kind === "clarification" && (
-              <PauseSlot>{/* 7.3 ClarifyBox: tutor.resume({ clarification }) */}clarifying question</PauseSlot>
+              <ClarifyBox
+                pending={pending}
+                onResume={tutor.resume}
+                disabled={tutor.status === "streaming"}
+              />
             )}
             {pending?.kind === "solution_gate" && (
-              <PauseSlot>{/* 7.3 SolutionGate: tutor.resume({ choice: "full" | "hint" }) */}solution gate</PauseSlot>
+              <SolutionGate
+                pending={pending}
+                onResume={tutor.resume}
+                disabled={tutor.status === "streaming"}
+              />
             )}
             {pending?.kind === "review" && (
-              <PauseSlot>
-                {/* 7.3 ReviewPanel (role === "ta"): tutor.resume({ action: "approve" | "edit" | "revise", ... }) */}
-                TA review{role === "student" ? " (switch to TA to review)" : ""}
-              </PauseSlot>
+              <ReviewPanel
+                pending={pending}
+                onResume={tutor.resume}
+                disabled={tutor.status === "streaming"}
+                role={role}
+              />
             )}
           </div>
         </section>
@@ -100,15 +116,6 @@ export default function Home() {
           />
         </aside>
       </main>
-    </div>
-  );
-}
-
-/** Placeholder frame for a 7.3 pause panel; 7.3 replaces the contents. */
-function PauseSlot({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mt-3 rounded-xl border border-dashed border-line-strong px-4 py-3 font-mono text-xs text-muted">
-      Paused on the {children}: the panel arrives in stage 7.3.
     </div>
   );
 }

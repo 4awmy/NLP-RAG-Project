@@ -19,6 +19,8 @@ docs/results/runs/
 web/node_modules/
 web/.next/
 web/.env.local
+web/test-results/
+web/playwright-report/
 
 # Python packaging (created by pip install -e .)
 *.egg-info/
