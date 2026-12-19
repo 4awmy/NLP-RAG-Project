@@ -154,6 +154,19 @@ def test_generate_rejects_non_text_model_output(fake_llm):
         )
 
 
+def test_generate_rejects_empty_model_response(fake_llm):
+    fake_llm.set([AIMessage(content=" \n\t ")])
+
+    with pytest.raises(ValueError, match="empty response"):
+        generate_node(
+            {
+                "question": "Explain the concept.",
+                "help_mode": "explain",
+                "documents": [make_chunk("Relevant context.")],
+            }
+        )
+
+
 def test_generate_full_solution_selects_complete_cpp17_prompt(fake_llm):
     fake_llm.set([AIMessage(content="```cpp\nint main() { return 0; }\n```")])
 
