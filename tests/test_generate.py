@@ -171,6 +171,20 @@ def test_generate_retry_includes_grade_review_and_compiler_feedback(fake_llm):
     assert "Fix exactly that." in prompt
 
 
+def test_generate_rejects_retry_without_any_feedback(fake_llm):
+    with pytest.raises(ValueError, match="retry requires rejection feedback"):
+        generate_node(
+            {
+                "question": "Explain the solution.",
+                "help_mode": "explain",
+                "documents": [make_chunk("Relevant context.")],
+                "retry_count": 1,
+            }
+        )
+
+    assert fake_llm.calls == []
+
+
 @pytest.mark.parametrize(
     ("help_mode", "trace_mode"),
     [
