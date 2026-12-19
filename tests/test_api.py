@@ -36,6 +36,16 @@ def test_streaming_response_has_request_id_and_one_completion_log(caplog):
     assert "duration_ms=" in stream_logs[0]
 
 
+def test_configured_cors_origin_can_read_request_id():
+    with TestClient(create_app(fake_mode=True)) as client:
+        response = client.get("/health", headers={"Origin": "http://localhost:3000"})
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "x-request-id" in response.headers["access-control-expose-headers"].lower()
+    UUID(response.headers["x-request-id"])
+
+
 def test_thread_creation_returns_uuid_and_empty_state():
     app = create_app(fake_mode=True)
 
