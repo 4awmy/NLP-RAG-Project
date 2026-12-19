@@ -89,3 +89,38 @@ def test_full_solution_request_pauses_at_solution_gate(
     assert completed["answer"] == "A complete solution. [1]"
     assert completed["review_decision"] == "approve"
     assert completed["trace"][-1] == "deliver: sent"
+
+
+def test_solution_gate_hint_choice_delivers_hint_and_advances_ladder(
+    pipeline6_graph,
+    fake_llm,
+):
+    thread_id = "pipeline6-solution-gate-hint"
+    fake_llm.set(
+        [
+            _router_result(help_mode="full_solution"),
+            DocGrade(relevant=True, score=1.0, reason="Relevant."),
+            AIMessage(content="Try considering the smallest useful state."),
+        ]
+    )
+
+    pipeline6_graph.invoke(
+        new_turn_input("Give me the full solution to two sum."),
+        graph_config(thread_id),
+    )
+    pipeline6_graph.invoke(Command(resume={"choice": "hint"}), graph_config(thread_id))
+
+    pending = get_pending(pipeline6_graph, thread_id)
+    assert pending is not None
+    assert pending["kind"] == "review"
+    assert pending["help_mode"] == "hint"
+    assert pending["answer"] == "Try considering the smallest useful state."
+
+    completed = pipeline6_graph.invoke(
+        Command(resume={"action": "approve"}),
+        graph_config(thread_id),
+    )
+
+    assert completed["hint_level"] == 1
+    assert completed["trace"][-1] == "deliver: sent (hint level now 1)"
+    assert get_pending(pipeline6_graph, thread_id) is None
