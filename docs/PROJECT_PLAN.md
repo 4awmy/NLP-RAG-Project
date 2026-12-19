@@ -715,7 +715,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 
 **Done when:** tests pass, and the node runs on the real index.
 
-### 4.2 Middle: Ziad, document grader (Day 11–12) ⬜
+### 4.2 Middle: Ziad, document grader (Day 11–12) ✅
 **Waits on:** 4.1 (hard). **Hands off:** `documents` filtered to the relevant ones, and `doc_grade = {"passed", "score", "reason"}`.
 
 1. **`GRADE_DOCS_PROMPT`:** the question, the help mode, one passage, and a rubric: "relevant if it covers the same C++ concept, algorithm or error; partially relevant counts". The output is `DocGrade`.
