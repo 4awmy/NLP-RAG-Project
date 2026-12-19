@@ -2,11 +2,13 @@
 
 import pytest
 from fakes import make_chunk
+from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command
 
 from agentic_rag.graph import builder
 from agentic_rag.graph.checkpoint import get_pending, graph_config
-from agentic_rag.graph.schemas import RouterResult
+from agentic_rag.graph.schemas import DocGrade, RouterResult
 from agentic_rag.graph.state import new_turn_input
 
 
@@ -51,7 +53,13 @@ def test_full_solution_request_pauses_at_solution_gate(
 ):
     question = "Give me the full solution to two sum."
     thread_id = "pipeline6-solution-gate"
-    fake_llm.set([_router_result(help_mode="full_solution")])
+    fake_llm.set(
+        [
+            _router_result(help_mode="full_solution"),
+            DocGrade(relevant=True, score=1.0, reason="Relevant."),
+            AIMessage(content="A complete solution. [1]"),
+        ]
+    )
 
     pipeline6_graph.invoke(new_turn_input(question), graph_config(thread_id))
 
@@ -62,3 +70,12 @@ def test_full_solution_request_pauses_at_solution_gate(
     }
     assert fake_retriever.calls == []
     assert len(fake_llm.calls) == 1
+
+    pipeline6_graph.invoke(Command(resume={"choice": "full"}), graph_config(thread_id))
+
+    pending = get_pending(pipeline6_graph, thread_id)
+    assert pending is not None
+    assert pending["kind"] == "review"
+    assert pending["help_mode"] == "full_solution"
+    assert pending["answer"] == "A complete solution. [1]"
+    assert len(fake_retriever.calls) == 1
