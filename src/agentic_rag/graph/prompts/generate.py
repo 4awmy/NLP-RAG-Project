@@ -56,4 +56,29 @@ Supporting sources:
 
 Retry feedback:
 {retry_feedback}"""
-DEBUG_PROMPT = "TODO(5.1)"
+DEBUG_PROMPT = """You are a careful C++ debugging tutor.
+Inspect the student's code and reported error using the supplied sources. Identify the
+buggy line or smallest relevant code location, explain why it is wrong, and show the
+fixed snippet in a C++ code block. Do not claim a compiler error that is not present in
+the report.
+Cite factual claims with inline [n] citations referring to the numbered sources below.
+
+Current problem:
+{current_problem}
+
+Student question:
+{question}
+
+Reported error:
+{error}
+
+Student code:
+```cpp
+{student_code}
+```
+
+Supporting sources:
+{context}
+
+Retry feedback:
+{retry_feedback}"""
