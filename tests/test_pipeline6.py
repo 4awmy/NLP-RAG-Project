@@ -129,6 +129,7 @@ def test_solution_gate_hint_choice_delivers_hint_and_advances_ladder(
 def test_vague_debug_question_pauses_for_clarification(pipeline6_graph, fake_llm):
     question = "My C++ code does not work."
     thread_id = "pipeline6-clarification"
+    code = "int main() {\n    return 0\n}"
     fake_llm.set(
         [
             _router_result(help_mode="debug", route="clarify"),
@@ -147,3 +148,22 @@ def test_vague_debug_question_pauses_for_clarification(pipeline6_graph, fake_llm
         "clarifying_question": "What error message do you see?",
     }
     assert len(fake_llm.calls) == 2
+
+    clarification = (
+        f"Here is my code:\n```cpp\n{code}\n```\n"
+        "The compiler says expected ';'."
+    )
+    pipeline6_graph.invoke(
+        Command(resume={"clarification": clarification}),
+        graph_config(thread_id),
+    )
+
+    pending = get_pending(pipeline6_graph, thread_id)
+    state = pipeline6_graph.get_state(graph_config(thread_id)).values
+    assert pending is not None
+    assert pending["kind"] == "review"
+    assert pending["help_mode"] == "debug"
+    assert state["route"] == "retrieve"
+    assert state["student_code"] == code
+    assert code in fake_llm.calls[-1]
+    assert "The compiler says expected ';'." in fake_llm.calls[-1]
