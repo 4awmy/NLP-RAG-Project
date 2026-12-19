@@ -32,7 +32,7 @@ port 8000 is taken, run the API with `python -m uvicorn agentic_rag.api.server:a
 and set `NEXT_PUBLIC_API_URL=http://localhost:8010`.
 
 With `REVIEW_ALL_ANSWERS=true` (the default) every answer waits for a TA review; until the 7.3
-review panel lands, set `REVIEW_ALL_ANSWERS=false` in the repository's `.env` to see hints and
+review panel is used, set `REVIEW_ALL_ANSWERS=false` in the repository's `.env` to see hints and
 explanations reach the student directly (full solutions and debug answers are always reviewed).
 
 ## Checks (also run in CI)
@@ -40,7 +40,11 @@ explanations reach the student directly (full solutions and debug answers are al
 ```bash
 npm run lint
 npm run build
+npm run e2e
 ```
+
+`npm run e2e` starts the API in fake mode and a production Next.js server, then exercises the
+clarification, solution-gate, and TA-review panels in Chromium.
 
 ## Where things are
 
@@ -51,4 +55,5 @@ npm run build
 | `lib/motion.ts` | shared GSAP motion (nothing moves under prefers-reduced-motion) |
 | `hooks/useTutor.ts` | all page state and the `ask` / `resume` / `newProblem` actions |
 | `components/Chat.tsx`, `components/TracePanel.tsx` | chat with highlighted C++ and `[n]` citations; badges and the live trace |
+| `components/ClarifyBox.tsx`, `components/SolutionGate.tsx`, `components/ReviewPanel.tsx` | accessible 7.3 pause panels |
 | `app/page.tsx` | layout, Student / TA toggle, and the slots for the 7.3 pause panels |
