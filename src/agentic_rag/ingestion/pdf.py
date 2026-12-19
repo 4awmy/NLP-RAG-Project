@@ -32,6 +32,11 @@ _CPP_SYNTAX = re.compile(
     r"[{};]|#\s*include\b|::|->|\b(?:if|for|while|return|class|struct|template|"
     r"namespace|typedef|using|int|void|auto|bool|char|double|float|long|short|unsigned)\b"
 )
+_ADJACENT_CPP_BLOCKS = re.compile(
+    r"```cpp[ \t]*\r?\n(.*?)\r?\n```[ \t]*(?:\r?\n[ \t]*)+"
+    r"```cpp[ \t]*\r?\n(.*?)\r?\n```",
+    re.DOTALL,
+)
 
 
 @dataclass(frozen=True)
@@ -224,6 +229,17 @@ def _has_cpp_syntax(lines: list[_Line]) -> bool:
     return any(_CPP_SYNTAX.search(line.text) for line in lines)
 
 
+def _merge_adjacent_cpp_blocks(text: str) -> str:
+    while True:
+        merged, count = _ADJACENT_CPP_BLOCKS.subn(
+            lambda match: f"```cpp\n{match.group(1)}\n{match.group(2)}\n```",
+            text,
+        )
+        if not count:
+            return merged
+        text = merged
+
+
 def _join_paragraph(lines: list[str]) -> str:
     joined = ""
     for line in lines:
@@ -342,7 +358,14 @@ def _chapter_documents(markdown_pages: list[tuple[int, list[str]]]) -> list[tupl
 
     flush()
     return [
-        (name, "\n\n".join(line for line in lines if line.strip()).strip(), start, end)
+        (
+            name,
+            _merge_adjacent_cpp_blocks(
+                "\n\n".join(line for line in lines if line.strip())
+            ).strip(),
+            start,
+            end,
+        )
         for name, lines, start, end in chapters
     ]
 

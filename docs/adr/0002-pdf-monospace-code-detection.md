@@ -17,7 +17,8 @@ than 70% of their characters use a recognized monospace font. Fence a
 consecutive candidate block as C++ only when it also contains recognizable
 C++ syntax; this avoids treating figure labels and value tables as code.
 Estimate body font size from non-monospace text, and remove repeated running
-headers before rendering. Reconstruct code indentation from character
+headers before rendering. Merge adjacent C++ fences across page breaks when
+only whitespace separates them. Reconstruct code indentation from character
 positions and the median monospace glyph width. Font-name matching includes
 common typewriter families such as `Tt-Kp` and `LMMono`.
 
