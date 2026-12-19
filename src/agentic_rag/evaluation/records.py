@@ -17,6 +17,7 @@ class RunRecord(TypedDict):
     run_id: str
     graph: Literal["agentic", "baseline"]
     row_id: str
+    question: str
     split: EvalSplit | None
     turn: int
     route: Route | None

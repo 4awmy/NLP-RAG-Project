@@ -120,6 +120,7 @@ def run(
                 record = {
                     "run_id": run_id,
                     "row_id": row.get("row_id", row.get("id", str(index))),
+                    "question": row["question"],
                     "graph": graph,
                     "split": row.get("split"),
                     "turn": 1,
