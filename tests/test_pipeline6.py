@@ -124,3 +124,26 @@ def test_solution_gate_hint_choice_delivers_hint_and_advances_ladder(
     assert completed["hint_level"] == 1
     assert completed["trace"][-1] == "deliver: sent (hint level now 1)"
     assert get_pending(pipeline6_graph, thread_id) is None
+
+
+def test_vague_debug_question_pauses_for_clarification(pipeline6_graph, fake_llm):
+    question = "My C++ code does not work."
+    thread_id = "pipeline6-clarification"
+    fake_llm.set(
+        [
+            _router_result(help_mode="debug", route="clarify"),
+            AIMessage(content="What error message do you see?"),
+            _router_result(help_mode="debug"),
+            DocGrade(relevant=True, score=1.0, reason="Relevant."),
+            AIMessage(content="The bug is in the return statement."),
+        ]
+    )
+
+    pipeline6_graph.invoke(new_turn_input(question), graph_config(thread_id))
+
+    assert get_pending(pipeline6_graph, thread_id) == {
+        "kind": "clarification",
+        "question": question,
+        "clarifying_question": "What error message do you see?",
+    }
+    assert len(fake_llm.calls) == 2
