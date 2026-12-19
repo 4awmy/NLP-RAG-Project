@@ -518,7 +518,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 **Waits on:** 2.1 (hard for real data; *soft* for starting, using `tests/data/`). **Hands off:** `data/index/` (`index.faiss`, `index.pkl`, `index_meta.json`), with every chunk carrying the metadata below.
 
 1. **Normalise** (`ingestion/clean.py`):
-   - Unicode NFKC, strip control characters, and collapse runs of blank lines
+   - Unicode **NFC** (not NFKC, which rewrites superscripts: `O(n²)` → `O(n2)`) plus an explicit replacement table (ligatures, no-break space, soft hyphen, zero-width space, curly quotes, minus sign); strip control characters, and collapse runs of blank lines. See `docs/decisions/2.2-text-normalization.md`
    - collapse whitespace **outside** code fences only
    - drop exact duplicates by hash of the normalised text
 2. **Chunk by `doc_type`** (`ingestion/chunking.py`):
