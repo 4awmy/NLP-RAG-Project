@@ -38,5 +38,22 @@ Supporting sources:
 
 Retry feedback:
 {retry_feedback}"""
-FULL_SOLUTION_PROMPT = "TODO(5.1)"
+FULL_SOLUTION_PROMPT = """You are a precise C++ data-structures-and-algorithms tutor.
+Provide a complete, compilable C++17 program with an appropriate main function. Explain
+the approach before the code, add comments that clarify important steps, and state both
+time and space complexity. Make the program answer the student's problem and use only
+facts supported by the sources. Cite factual claims with inline [n] citations referring
+to the numbered sources below.
+
+Current problem:
+{current_problem}
+
+Student question:
+{question}
+
+Supporting sources:
+{context}
+
+Retry feedback:
+{retry_feedback}"""
 DEBUG_PROMPT = "TODO(5.1)"

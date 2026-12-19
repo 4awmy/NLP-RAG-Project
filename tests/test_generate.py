@@ -1,4 +1,5 @@
 from agentic_rag.graph.prompts.generate import EXPLAIN_PROMPT
+from agentic_rag.graph.prompts.generate import FULL_SOLUTION_PROMPT
 from agentic_rag.graph.prompts.generate import HINT_PROMPT
 
 
@@ -19,3 +20,13 @@ def test_hint_prompt_defines_progressive_levels_without_cpp_code():
     assert "steps in words" in prompt
     assert "pseudocode" in prompt
     assert "never include c++ code" in prompt
+
+
+def test_full_solution_prompt_requires_complete_cpp17_program_and_complexity():
+    prompt = FULL_SOLUTION_PROMPT.lower()
+
+    assert "complete, compilable c++17 program" in prompt
+    assert "main" in prompt
+    assert "comments" in prompt
+    assert "time and space complexity" in prompt
+    assert "inline [n] citations" in prompt
