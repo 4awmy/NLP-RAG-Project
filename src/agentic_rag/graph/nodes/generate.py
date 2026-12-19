@@ -4,6 +4,7 @@ from langchain_core.documents import Document
 
 from agentic_rag import llm
 from agentic_rag.graph.prompts.generate import (
+    DEBUG_PROMPT,
     EXPLAIN_PROMPT,
     FULL_SOLUTION_PROMPT,
     HINT_PROMPT,
@@ -58,6 +59,7 @@ def generate_node(state: GraphState) -> dict:
         "explain": EXPLAIN_PROMPT,
         "hint": HINT_PROMPT,
         "full_solution": FULL_SOLUTION_PROMPT,
+        "debug": DEBUG_PROMPT,
     }
     if help_mode not in prompt_templates:
         raise ValueError(f"Unsupported help mode for generation: {help_mode!r}.")
@@ -73,6 +75,12 @@ def generate_node(state: GraphState) -> dict:
     }
     if help_mode == "hint":
         prompt_values["hint_level"] = state.get("hint_level", 0)
+    if help_mode == "debug":
+        student_code = state.get("student_code", "")
+        if not student_code:
+            raise ValueError("Debug generation requires student code.")
+        prompt_values["student_code"] = student_code
+        prompt_values["error"] = question
     prompt = prompt_templates[help_mode].format(**prompt_values)
     response = llm.get_llm("generator").invoke(prompt)
     if not isinstance(response.content, str):

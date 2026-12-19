@@ -126,3 +126,22 @@ def test_generate_full_solution_selects_complete_cpp17_prompt(fake_llm):
     assert "time and space complexity" in prompt
     assert result["answer"].startswith("```cpp")
     assert result["trace"] == ["generate: full_solution, 1 sources"]
+
+
+def test_generate_debug_passes_student_code_and_reported_error(fake_llm):
+    code = "int main() { return values[3]; }"
+    fake_llm.set([AIMessage(content="The index is out of bounds. [1]\n```cpp\n...\n```")])
+
+    generate_node(
+        {
+            "question": "This crashes with an out-of-range access.",
+            "help_mode": "debug",
+            "student_code": code,
+            "documents": [make_chunk("Array accesses must stay within bounds.")],
+        }
+    )
+
+    prompt = as_text(fake_llm.calls[0])
+    assert "Student question:\nThis crashes with an out-of-range access." in prompt
+    assert "Reported error:\nThis crashes with an out-of-range access." in prompt
+    assert code in prompt
