@@ -240,3 +240,18 @@ def test_approved_hint_starts_the_ladder_at_level_one(pipeline6_graph, fake_llm)
 
     assert result["hint_level"] == 1
     assert result["current_problem"] == question
+
+    _script_tutoring_turn(fake_llm, "hint", "Think about what should be stored.", True)
+    pipeline6_graph.invoke(new_turn_input("another hint"), graph_config(thread_id))
+
+    second_review = get_pending(pipeline6_graph, thread_id)
+    assert second_review is not None
+    assert second_review["help_mode"] == "hint"
+    assert "current hint level is 1" in fake_llm.calls[-1].lower()
+    result = pipeline6_graph.invoke(
+        Command(resume={"action": "approve"}),
+        graph_config(thread_id),
+    )
+
+    assert result["hint_level"] == 2
+    assert result["current_problem"] == question
