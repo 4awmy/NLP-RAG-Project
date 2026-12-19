@@ -110,8 +110,13 @@ def generate_node(state: GraphState) -> dict:
     if not answer:
         raise ValueError("Generator model returned an empty response.")
 
+    trace_mode = (
+        f"hint (level {state.get('hint_level', 0)})"
+        if help_mode == "hint"
+        else help_mode
+    )
     return {
         "answer": answer,
         "sources": sources,
-        "trace": [f"generate: {help_mode}, {len(sources)} sources"],
+        "trace": [f"generate: {trace_mode}, {len(sources)} sources"],
     }

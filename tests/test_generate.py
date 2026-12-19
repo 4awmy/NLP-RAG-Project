@@ -107,7 +107,7 @@ def test_generate_hint_uses_requested_hint_level_and_forbids_cpp_code(fake_llm):
     assert "never include c++ code" in prompt.lower()
     assert "algorithm's steps in words" in prompt.lower()
     assert result["answer"] == "Look at how the search interval changes."
-    assert result["trace"] == ["generate: hint, 1 sources"]
+    assert result["trace"] == ["generate: hint (level 1), 1 sources"]
 
 
 def test_generate_full_solution_selects_complete_cpp17_prompt(fake_llm):
