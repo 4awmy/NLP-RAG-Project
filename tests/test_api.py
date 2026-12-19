@@ -9,14 +9,25 @@ from fastapi.testclient import TestClient
 from agentic_rag.api.app import create_app
 
 
-def test_fake_mode_health_does_not_load_provider_or_index():
+def test_fake_mode_works_without_provider_or_index(monkeypatch):
+    def reject_real_dependency(*args, **kwargs):
+        raise AssertionError("Fake mode must not access the real provider or index.")
+
+    monkeypatch.setattr("agentic_rag.api.app.llm.get_llm", reject_real_dependency)
+    monkeypatch.setattr("agentic_rag.api.app.store.get_vectorstore", reject_real_dependency)
     app = create_app(fake_mode=True)
 
     with TestClient(app) as client:
-        response = client.get("/health")
+        health = client.get("/health")
+        thread_id = client.post("/threads").json()["thread_id"]
+        response = client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": "hi"},
+        )
 
-    assert response.status_code == 200
-    assert response.json() == {"ok": True, "index_loaded": False, "fake_mode": True}
+    assert health.status_code == 200
+    assert health.json() == {"ok": True, "index_loaded": False, "fake_mode": True}
+    assert _events(response.text)[-1][0] == "done"
 
 
 def test_streaming_response_has_request_id_and_one_completion_log(caplog):
