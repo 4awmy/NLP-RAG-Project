@@ -15,13 +15,13 @@ services:
       - key: LLM_BASE_URL
         value: https://generativelanguage.googleapis.com/v1beta/openai/
       - key: MODEL_NAME
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: ROUTER_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: GRADER_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: JUDGE_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: EMBED_MODEL
         value: gemini-embedding-001
       - key: CORS_ORIGINS
