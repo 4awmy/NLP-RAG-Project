@@ -1,5 +1,7 @@
 """Pipeline 6 integration: pauses, resumes, and multi-turn tutoring memory."""
 
+import gc
+
 import pytest
 from fakes import make_chunk
 from langchain_core.messages import AIMessage
@@ -360,8 +362,29 @@ def test_review_pause_is_written_to_sqlite_checkpoint(
         graph_config(thread_id),
     )
 
-    pending = get_pending(graph, thread_id)
+    pending_before_restart = get_pending(graph, thread_id)
     assert sqlite_checkpoint_path.exists()
-    assert pending is not None
-    assert pending["kind"] == "review"
-    assert pending["answer"] == "A grounded answer. [1]"
+    assert pending_before_restart is not None
+    assert pending_before_restart["kind"] == "review"
+    assert pending_before_restart["answer"] == "A grounded answer. [1]"
+
+    first_checkpointer = graph.checkpointer
+    first_checkpointer.conn.close()
+    sqlite_checkpointers.remove(first_checkpointer)
+    del graph
+    gc.collect()
+
+    restarted_graph = builder.build_graph()
+    sqlite_checkpointers.append(restarted_graph.checkpointer)
+    pending_after_restart = get_pending(restarted_graph, thread_id)
+
+    assert pending_after_restart == pending_before_restart
+
+    completed = restarted_graph.invoke(
+        Command(resume={"action": "approve"}),
+        graph_config(thread_id),
+    )
+
+    assert completed["answer"] == "A grounded answer. [1]"
+    assert completed["review_decision"] == "approve"
+    assert get_pending(restarted_graph, thread_id) is None
