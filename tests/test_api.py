@@ -161,6 +161,29 @@ def test_resume_requires_pending_pause_and_message_rejects_paused_thread():
     assert paused_message.status_code == 409
 
 
+def test_unknown_threads_and_invalid_messages_use_http_errors():
+    with TestClient(create_app(fake_mode=True)) as client:
+        unknown_message = client.post(
+            "/threads/missing/messages",
+            json={"question": "hi"},
+        )
+        unknown_resume = client.post(
+            "/threads/missing/resume",
+            json={"value": {"choice": "hint"}},
+        )
+        created_thread = client.post("/threads")
+        thread_id = created_thread.json()["thread_id"]
+        empty_question = client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": ""},
+        )
+
+    assert unknown_message.status_code == 404
+    assert unknown_resume.status_code == 404
+    assert created_thread.status_code == 200
+    assert empty_question.status_code == 422
+
+
 def test_streamed_graph_failure_is_logged_and_sent_as_error(monkeypatch, caplog):
     class ExplodingGraph:
         def get_state(self, config):
