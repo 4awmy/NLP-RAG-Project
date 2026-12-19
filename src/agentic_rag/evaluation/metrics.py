@@ -24,3 +24,23 @@ def macro_f1(predictions: Iterable[str | None], references: Iterable[str | None]
         recall = tp / (tp + fn) if tp + fn else 0.0
         scores.append(2 * precision * recall / (precision + recall) if precision + recall else 0.0)
     return sum(scores) / len(scores) if scores else 0.0
+
+
+def borderline_accuracy(rows: list[dict]) -> float:
+    borderline = [row for row in rows if row.get("borderline")]
+    return accuracy(
+        [row.get("predicted_route") for row in borderline],
+        [row.get("route") for row in borderline],
+    )
+
+
+def confusion_counts(rows: list[dict]) -> dict[str, dict[str, int]]:
+    counts: dict[str, dict[str, int]] = {}
+    for row in rows:
+        expected = row.get("route")
+        predicted = row.get("predicted_route")
+        if expected is None or predicted is None:
+            continue
+        counts.setdefault(expected, {}).setdefault(predicted, 0)
+        counts[expected][predicted] += 1
+    return counts
