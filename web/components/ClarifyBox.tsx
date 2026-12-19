@@ -40,7 +40,11 @@ export function ClarifyBox({
         rows={5}
         className="mt-1 w-full resize-y rounded-lg border border-line bg-raised p-3 font-mono text-sm outline-none focus:border-accent"
         placeholder="Paste the relevant C++ code or compiler/runtime error..."
+        aria-describedby="clarification-answer-count"
       />
+      <p id="clarification-answer-count" className="mt-1 text-right font-mono text-[11px] text-faint" aria-live="polite">
+        {clarification.length} characters
+      </p>
       <button
         type="button"
         onClick={() => onResume({ clarification })}
