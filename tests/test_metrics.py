@@ -180,3 +180,24 @@ def test_rows_are_keyed_like_the_harness_keys_them():
     assert metrics.row_key({"row_id": "in-001", "id": "x"}, 5) == "in-001"
     assert metrics.row_key({"id": "r001"}, 5) == "r001"
     assert metrics.row_key({}, 5) == "5"  # router.jsonl rows without an id: their position
+
+
+def test_metrics_command_can_report_routing_alone(tmp_path, monkeypatch):
+    runs = tmp_path / "runs"
+    monkeypatch.setattr(run_eval, "RUNS_DIR", runs)
+    run_eval.write_jsonl(runs / "router-1.jsonl", [{"id": "0", "route": "chat", "help_mode": "explain"}])
+    router = tmp_path / "router.jsonl"
+    run_eval.write_jsonl(router, [{"question": "hi", "route": "chat", "help_mode": None, "borderline": False}])
+
+    run_eval.main(["metrics", "--router-run", "router-1", "--router-dataset", str(router),
+                   "--out", str(tmp_path / "out")])
+
+    written = json.loads((tmp_path / "out" / "metrics.json").read_text(encoding="utf-8"))
+    assert written["routing"]["route_accuracy"] == 1.0
+    assert "retrieval" not in written
+    assert not (tmp_path / "out" / "figures" / "latency_by_stage.png").exists()
+
+
+def test_metrics_command_needs_a_run_or_a_router_run():
+    with pytest.raises(SystemExit, match="router-run"):
+        run_eval.main(["metrics"])
