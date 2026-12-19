@@ -79,3 +79,13 @@ def test_full_solution_request_pauses_at_solution_gate(
     assert pending["help_mode"] == "full_solution"
     assert pending["answer"] == "A complete solution. [1]"
     assert len(fake_retriever.calls) == 1
+
+    completed = pipeline6_graph.invoke(
+        Command(resume={"action": "approve"}),
+        graph_config(thread_id),
+    )
+
+    assert get_pending(pipeline6_graph, thread_id) is None
+    assert completed["answer"] == "A complete solution. [1]"
+    assert completed["review_decision"] == "approve"
+    assert completed["trace"][-1] == "deliver: sent"
