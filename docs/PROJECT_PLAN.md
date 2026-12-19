@@ -54,6 +54,9 @@ Update this table (and the mark on the stage heading) in the PR that finishes a 
 | 3.2 | Ziad | ✅ | #26, #28 | Clarify and solution-gate pauses; #28 makes an invalid clarification reply count as empty (contract section 5) |
 | 3.3 | Abdulrahman | ✅ | #29 | Chat node, template refusal, 20-case routing integration test and prompt-injection cases |
 | 4.1 | Abdulrahman | ✅ | #14 | Retrieve node |
+| 4.2 | Ziad | ⬜ | - | Document grader |
+| 4.3 | Omar | ⬜ | - | Query rewriter and retrieval loop; needs 4.2 (can start on fakes) |
+| 5.1 | Ziad | ✅ | - | Generator with 4 tutoring modes |
 | 4.2 | Ziad | ✅ | #30 | Batched per-document grading; latency benchmark in docs/decisions/4.2-document-grader.md |
 | 4.3 | Omar | ✅ | #31 | Query rewriter, shared retry budget, pipeline 4 integration test |
 | 5.1 | Ziad | ⬜ | - | Generator with 4 tutoring modes |
@@ -756,7 +759,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 
 **Goal:** write the right *kind* of answer, check that its code compiles, and grade it before anyone sees it. **Depends on:** pipeline 4.
 
-### 5.1 First: Ziad, generator with 4 tutoring modes (Day 12–13) ⬜
+### 5.1 First: Ziad, generator with 4 tutoring modes (Day 12–13) ✅
 **Waits on:** 4.1 (*soft*; uses `documents` from the contract). **Hands off:** `answer` (Markdown with `[n]` citations and ```` ```cpp ```` blocks), and `sources`.
 
 1. **Four prompts:**
