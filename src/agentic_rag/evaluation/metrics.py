@@ -44,3 +44,23 @@ def confusion_counts(rows: list[dict]) -> dict[str, dict[str, int]]:
         counts.setdefault(expected, {}).setdefault(predicted, 0)
         counts[expected][predicted] += 1
     return counts
+
+
+def hit_at_k(retrieved: list[str], relevant: list[str], k: int) -> float:
+    if not relevant:
+        return 0.0
+    return float(bool(set(retrieved[:k]) & set(relevant)))
+
+
+def recall_at_k(retrieved: list[str], relevant: list[str], k: int) -> float:
+    if not relevant:
+        return 0.0
+    return len(set(retrieved[:k]) & set(relevant)) / len(set(relevant))
+
+
+def mrr(retrieved: list[str], relevant: list[str]) -> float:
+    relevant_set = set(relevant)
+    for rank, chunk_id in enumerate(retrieved, start=1):
+        if chunk_id in relevant_set:
+            return 1 / rank
+    return 0.0
