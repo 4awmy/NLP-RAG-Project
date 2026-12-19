@@ -167,3 +167,44 @@ def test_vague_debug_question_pauses_for_clarification(pipeline6_graph, fake_llm
     assert state["student_code"] == code
     assert code in fake_llm.calls[-1]
     assert "The compiler says expected ';'." in fake_llm.calls[-1]
+
+
+def test_ta_revise_rewrites_and_generates_again_before_review(
+    pipeline6_graph,
+    fake_llm,
+):
+    thread_id = "pipeline6-ta-revise"
+    feedback = "Explain why the loop invariant holds."
+    fake_llm.set(
+        [
+            _router_result(),
+            DocGrade(relevant=True, score=1.0, reason="Relevant."),
+            AIMessage(content="First explanation. [1]"),
+            AIMessage(content="two sum invariant"),
+            DocGrade(relevant=True, score=1.0, reason="Relevant."),
+            AIMessage(content="Revised explanation. [1]"),
+        ]
+    )
+
+    pipeline6_graph.invoke(
+        new_turn_input("Explain the two-sum algorithm."),
+        graph_config(thread_id),
+    )
+    first_review = get_pending(pipeline6_graph, thread_id)
+    assert first_review is not None
+    assert first_review["kind"] == "review"
+    assert first_review["retry_count"] == 0
+
+    pipeline6_graph.invoke(
+        Command(resume={"action": "revise", "feedback": feedback}),
+        graph_config(thread_id),
+    )
+
+    second_review = get_pending(pipeline6_graph, thread_id)
+    assert second_review is not None
+    assert second_review["kind"] == "review"
+    assert second_review["answer"] == "Revised explanation. [1]"
+    assert second_review["retry_count"] == 1
+    assert "rewrite #1" in "\n".join(pipeline6_graph.get_state(graph_config(thread_id)).values["trace"])
+    assert f"Your previous attempt was rejected because: {feedback}." in fake_llm.calls[-1]
+    assert fake_llm.responses == []
