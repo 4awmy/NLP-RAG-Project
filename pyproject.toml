@@ -30,6 +30,7 @@ dev = ["httpx==0.29.0", "matplotlib==3.11.2", "pytest==8.3.4", "ruff==0.9.7"]
 [project.scripts]
 agentic-rag-index = "agentic_rag.ingestion.build_index:main"
 agentic-rag-eval = "agentic_rag.evaluation.run_eval:main"
+agentic-rag-api = "agentic_rag.api.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
