@@ -1,21 +1,13 @@
 import pytest
+from fakes import rewrite_replies
+from langgraph.types import Command
 from pydantic import ValidationError
 
 from langgraph.checkpoint.memory import MemorySaver
 
 from agentic_rag.graph.builder import build_graph
-from agentic_rag.graph.checkpoint import graph_config
-from agentic_rag.graph.names import (
-    CHECK_CODE,
-    DELIVER,
-    GENERATE,
-    GRADE_ANSWER,
-    GRADE_DOCS,
-    REVIEW,
-    RETRIEVE,
-    REWRITE,
-    ROUTER,
-)
+from agentic_rag.graph.checkpoint import get_pending, graph_config
+from agentic_rag.graph.names import DELIVER, REVIEW
 from agentic_rag.graph.schemas import DocGrade, RouterResult
 from agentic_rag.graph.state import (
     PER_TURN_DEFAULTS,
@@ -80,15 +72,20 @@ def test_stub_graph_compiles_runs_and_exposes_mermaid(monkeypatch, fake_llm):
             return []
 
     monkeypatch.setattr(store, "get_retriever", lambda **_kwargs: EmptyRetriever())
-    # The router (3.1) is the one node that calls a model; script its answer.
+    # Script the router's answer (3.1) and one reply per query rewrite (4.3).
     fake_llm.set([
         RouterResult(route="retrieve", help_mode="explain", complexity="simple",
-                     is_follow_up=False, confidence=0.95, reason="test")
+                     is_follow_up=False, confidence=0.95, reason="test"),
+        *rewrite_replies(),  # nothing is retrieved, so the query is rewritten until retries run out
     ])
     graph = build_graph(checkpointer=MemorySaver())
     assert graph.get_graph().draw_mermaid()
 
     result = graph.invoke(new_turn_input("Explain linked lists"), graph_config("contract"))
+    assert get_pending(graph, "contract")["kind"] == "review"
+    assert result["answer"] == "Answer generation is not connected yet."
+
+    result = graph.invoke(Command(resume={"action": "approve"}), graph_config("contract"))
     trace_nodes = [
         line.split("#", maxsplit=1)[0].split(":", maxsplit=1)[0].strip()
         for line in result["trace"]

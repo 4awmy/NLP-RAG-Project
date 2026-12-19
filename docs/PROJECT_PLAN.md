@@ -39,7 +39,7 @@ This is the **only** planning document. It replaces `TEAM_PLAN.md` and `TASKS.md
 
 ## Progress tracker
 
-Last updated: 2026-12-19. 11 of 27 stages done. ✅ done, 🟡 in progress, ⬜ not started.
+Last updated: 2026-12-19. 15 of 27 stages done. ✅ done, 🟡 in progress, ⬜ not started.
 Update this table (and the mark on the stage heading) in the PR that finishes a stage.
 
 | Stage | Owner | Status | PRs | Notes |
@@ -52,15 +52,18 @@ Update this table (and the mark on the stage heading) in the PR that finishes a 
 | 2.3 | Abdulrahman | ✅ | #13, #22 | Filtered retriever and baseline (#13); smoke test, failure list, pipeline test and similarity vs MMR (#22) |
 | 3.1 | Omar | ✅ | #24 | Router: 25 offline tests, 10/10 live questions |
 | 3.2 | Ziad | ✅ | #26, #28 | Clarify and solution-gate pauses; #28 makes an invalid clarification reply count as empty (contract section 5) |
-| 3.3 | Abdulrahman | ⬜ | - | Chat/refusal node and routing integration; unblocked (3.1 and 3.2 are in) |
+| 3.3 | Abdulrahman | ✅ | #29 | Chat node, template refusal, 20-case routing integration test and prompt-injection cases |
 | 4.1 | Abdulrahman | ✅ | #14 | Retrieve node |
 | 4.2 | Ziad | ⬜ | - | Document grader |
 | 4.3 | Omar | ⬜ | - | Query rewriter and retrieval loop; needs 4.2 (can start on fakes) |
 | 5.1 | Ziad | ✅ | - | Generator with 4 tutoring modes |
+| 4.2 | Ziad | ✅ | #30 | Batched per-document grading; latency benchmark in docs/decisions/4.2-document-grader.md |
+| 4.3 | Omar | ✅ | #31 | Query rewriter, shared retry budget, pipeline 4 integration test |
+| 5.1 | Ziad | ⬜ | - | Generator with 4 tutoring modes |
 | 5.2 | Abdulrahman | ✅ | #15 | C++ syntax checker |
 | 5.3 | Omar | ⬜ | - | Answer grader and answer loop; needs 5.1 |
 | 6.1 | Omar | ✅ | #27 | SQLite checkpointer, graph_config, get_pending; build_graph() defaults to SQLite |
-| 6.2 | Abdulrahman | ⬜ | - | TA review, deliver, hint ladder; unblocked by 6.1 |
+| 6.2 | Abdulrahman | ✅ | #32 | TA review pause (approve / edit / revise), deliver raises hint_level after a hint |
 | 6.3 | Ziad | ⬜ | - | HITL and multi-turn test suite |
 | 7.1 | Ziad | ⬜ | - | FastAPI server with SSE |
 | 7.2 | Omar | ⬜ | - | Next.js shell, streaming client, trace panel |
@@ -674,7 +677,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 
 **Done when:** both pauses pause and resume in tests.
 
-### 3.3 Last: Abdulrahman, chat/refusal node and routing integration (Day 11–12) ⬜
+### 3.3 Last: Abdulrahman, chat/refusal node and routing integration (Day 11–12) ✅
 **Waits on:** 3.1 and 3.2 (hard). **Hands off:** a complete routing pipeline with an integration test suite.
 
 1. **`nodes/chat.py`:**
@@ -731,7 +734,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 
 **Done when:** tests pass, and the latency numbers are recorded.
 
-### 4.3 Last: Omar, query rewriter, loop edge, loop tests (Day 12–13) ⬜
+### 4.3 Last: Omar, query rewriter, loop edge, loop tests (Day 12–13) ✅
 **Waits on:** 4.2 (hard). **Hands off:** a working retrieval loop that ends in `generate`.
 
 1. **`REWRITE_PROMPT`:** gets the original question, `current_problem`, the previous query and **why it failed** (`doc_grade.reason`, `answer_grade.reason`, `reviewer_feedback`; whichever exist). It asks for a focused search query in C++ terms (e.g. "segfault" → "dangling pointer / out-of-bounds access").
@@ -843,7 +846,7 @@ Both loops share **one** `retry_count` (max 2), so a question never loops more t
 5. **Tests:** state persists across two `invoke`s on the same thread; separate threads are isolated; `get_pending` returns `None` when not paused.
 6. **ADR:** "SQLite checkpointer vs. memory vs. Postgres."
 
-### 6.2 Middle: Abdulrahman, TA review, deliver, hint ladder (Day 14–15) ⬜
+### 6.2 Middle: Abdulrahman, TA review, deliver, hint ladder (Day 14–15) ✅
 **Waits on:** 6.1 (*soft*; use `MemorySaver`), 5.3 (*soft*; the edge names are already in the skeleton). **Hands off:** the review pause and `deliver`, with `hint_level` moving up.
 
 1. **`nodes/review.py`:** build the payload from 3.4 using **only state reads** (rule 3.3 #4), then `interrupt(payload)`. On resume:
