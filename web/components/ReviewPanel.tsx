@@ -41,6 +41,7 @@ export function ReviewPanel({
       tabIndex={-1}
       role="region"
       aria-label="Teaching assistant review"
+    aria-live="polite"
       className="mt-3 rounded-xl border border-route-clarify/50 bg-panel px-4 py-4"
     >
       <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-route-clarify">TA review</p>
