@@ -39,7 +39,7 @@ This is the **only** planning document. It replaces `TEAM_PLAN.md` and `TASKS.md
 
 ## Progress tracker
 
-Last updated: 2026-12-19. 17 of 27 stages done. ✅ done, 🟡 in progress, ⬜ not started.
+Last updated: 2026-12-19. 18 of 27 stages done. ✅ done, 🟡 in progress, ⬜ not started.
 Update this table (and the mark on the stage heading) in the PR that finishes a stage.
 
 | Stage | Owner | Status | PRs | Notes |
@@ -61,7 +61,7 @@ Update this table (and the mark on the stage heading) in the PR that finishes a 
 | 5.3 | Omar | ✅ | #35 | Answer grader (rule-first leak check, then the model), answer loop, pipeline 5 test with real g++ |
 | 6.1 | Omar | ✅ | #27 | SQLite checkpointer, graph_config, get_pending; build_graph() defaults to SQLite |
 | 6.2 | Abdulrahman | ✅ | #32 | TA review pause (approve / edit / revise), deliver raises hint_level after a hint |
-| 6.3 | Ziad | ✅ | - | HITL and multi-turn test suite |
+| 6.3 | Ziad | ✅ | #36 | All 7 HITL scenarios on the real graph (gate, clarify, TA revise, 4-turn hint ladder, SQLite restart); docs/hitl.md |
 | 7.1 | Ziad | ⬜ | - | FastAPI server with SSE |
 | 7.2 | Omar | ⬜ | - | Next.js shell, streaming client, trace panel |
 | 7.3 | Abdulrahman | ⬜ | - | Pause panels and end-to-end tests |
