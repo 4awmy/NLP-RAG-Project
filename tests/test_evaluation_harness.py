@@ -56,3 +56,23 @@ def test_harness_rejects_invalid_arguments(tmp_path):
 
     with pytest.raises(ValueError):
         run("invalid", str(dataset))
+
+
+def test_baseline_harness_writes_records(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    dataset = Path("qa.jsonl")
+    dataset.write_text(
+        json.dumps({"row_id": "baseline", "question": "Explain binary search.", "split": "in_corpus"}),
+        encoding="utf-8",
+    )
+
+    run_id = run("baseline", str(dataset), limit=1)
+    records = [
+        json.loads(line)
+        for line in (tmp_path / "docs/results/runs" / f"{run_id}.jsonl").read_text(
+            encoding="utf-8"
+        ).splitlines()
+    ]
+
+    assert len(records) == 1
+    assert records[0]["graph"] == "baseline"
