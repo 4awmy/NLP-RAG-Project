@@ -4,8 +4,9 @@ import logging
 from contextlib import ExitStack, asynccontextmanager
 from typing import AsyncIterator
 from unittest.mock import patch
+from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -13,11 +14,47 @@ from agentic_rag import llm
 from agentic_rag.config import settings
 from agentic_rag.errors import IndexModelMismatchError, IndexNotFoundError
 from agentic_rag.graph import builder
+from agentic_rag.graph.checkpoint import get_pending, graph_config
 from agentic_rag.retrieval import store
 from agentic_rag.api.fake import ScriptedFakeRuntime
-from agentic_rag.api.models import HealthResponse
+from agentic_rag.api.models import (
+    CreateThreadResponse,
+    HealthResponse,
+    StateResponse,
+    StateSummary,
+)
+from agentic_rag.api.serialization import to_json_safe
 
 logger = logging.getLogger(__name__)
+
+
+def _snapshot(app: FastAPI, thread_id: str):
+    return app.state.graph.get_state(graph_config(thread_id))
+
+
+def _require_thread(app: FastAPI, thread_id: str):
+    snapshot = _snapshot(app, thread_id)
+    if thread_id not in app.state.threads and not (
+        snapshot.values or snapshot.next or snapshot.tasks
+    ):
+        raise HTTPException(status_code=404, detail="Unknown thread.")
+    app.state.threads.add(thread_id)
+    return snapshot
+
+
+def _state_summary(values: dict) -> StateSummary:
+    code_check = values.get("code_check")
+    return StateSummary(
+        route=values.get("route"),
+        route_confidence=values.get("route_confidence", 0.0),
+        help_mode=values.get("help_mode"),
+        hint_level=values.get("hint_level", 0),
+        retry_count=values.get("retry_count", 0),
+        max_retries=settings.max_retries,
+        max_hint_level=settings.max_hint_level,
+        low_confidence=bool(values.get("low_confidence", False)),
+        code_check=code_check if isinstance(code_check, dict) else {},
+    )
 
 
 def create_app(*, fake_mode: bool | None = None) -> FastAPI:
@@ -74,6 +111,24 @@ def create_app(*, fake_mode: bool | None = None) -> FastAPI:
             ok=True,
             index_loaded=app.state.index_loaded,
             fake_mode=app.state.fake_mode,
+        )
+
+    @app.post("/threads", response_model=CreateThreadResponse)
+    def create_thread() -> CreateThreadResponse:
+        thread_id = str(uuid4())
+        app.state.threads.add(thread_id)
+        return CreateThreadResponse(thread_id=thread_id)
+
+    @app.get("/threads/{thread_id}/state", response_model=StateResponse)
+    def thread_state(thread_id: str) -> StateResponse:
+        snapshot = _require_thread(app, thread_id)
+        values = snapshot.values
+        pending = get_pending(app.state.graph, thread_id)
+        return StateResponse(
+            summary=_state_summary(values),
+            next=list(snapshot.next),
+            pending=to_json_safe(pending),
+            trace=list(values.get("trace", [])),
         )
 
     return app
