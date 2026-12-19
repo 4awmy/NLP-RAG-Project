@@ -92,6 +92,27 @@ def test_generate_explain_uses_numbered_context_and_returns_source_metadata(fake
     }
 
 
+def test_generate_numbers_multiple_documents_in_source_order(fake_llm):
+    documents = [
+        make_chunk("First passage.", title="Book A", chunk_index=0),
+        make_chunk("Second passage.", title="Book B", chunk_index=1),
+    ]
+    fake_llm.set([AIMessage(content="A grounded answer. [1][2]")])
+
+    result = generate_node(
+        {
+            "question": "Explain the concept.",
+            "help_mode": "explain",
+            "documents": documents,
+        }
+    )
+
+    prompt = as_text(fake_llm.calls[0])
+    assert "[1] Book A › body\nFirst passage." in prompt
+    assert "[2] Book B › body\nSecond passage." in prompt
+    assert [source["n"] for source in result["sources"]] == [1, 2]
+
+
 def test_generate_hint_uses_requested_hint_level_and_forbids_cpp_code(fake_llm):
     document = make_chunk("Binary search halves the interval.")
     fake_llm.set([AIMessage(content="Look at how the search interval changes.")])
