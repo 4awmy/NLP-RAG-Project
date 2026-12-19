@@ -5,6 +5,10 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from agentic_rag.graph import names
+from agentic_rag.graph.nodes.baseline import (
+    baseline_generate_node,
+    baseline_retrieve_node,
+)
 from agentic_rag.graph.edges import (
     route_after_answer,
     route_after_docs,
@@ -24,6 +28,16 @@ from agentic_rag.graph.nodes.rewrite import rewrite_node
 from agentic_rag.graph.nodes.router import router_node
 from agentic_rag.graph.nodes.solution_gate import solution_gate_node
 from agentic_rag.graph.state import GraphState
+
+
+def build_baseline_graph() -> CompiledStateGraph:
+    graph = StateGraph(GraphState)
+    graph.add_node("retrieve", baseline_retrieve_node)
+    graph.add_node("baseline_generate", baseline_generate_node)
+    graph.add_edge(START, "retrieve")
+    graph.add_edge("retrieve", "baseline_generate")
+    graph.add_edge("baseline_generate", END)
+    return graph.compile()
 
 
 def build_graph(
