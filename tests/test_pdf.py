@@ -3,6 +3,7 @@ from pathlib import Path
 from agentic_rag.ingestion.pdf import (
     _Line,
     _body_font_size,
+    _chapter_documents,
     _characters_text,
     _render_page,
     _running_headers,
@@ -127,6 +128,39 @@ def test_pdf_parser_maps_math_extension_glyphs_and_drops_unknown_glyphs():
     ]
 
     assert _characters_text(characters) == "(n)"
+
+
+def test_pdf_parser_merges_adjacent_code_blocks_across_pages():
+    pages = [
+        (1, ["# Hash Tables", "```cpp\n}\n```"]),
+        (2, ["```cpp\n  if (key) {\n    return value;\n  }\n```"]),
+    ]
+
+    chapters = _chapter_documents(pages)
+
+    assert len(chapters) == 1
+    assert chapters[0][1] == (
+        "# Hash Tables\n\n"
+        "```cpp\n}\n  if (key) {\n    return value;\n  }\n```"
+    )
+
+
+def test_pdf_parser_does_not_merge_code_blocks_across_prose():
+    pages = [
+        (
+            1,
+            [
+                "# Hash Tables",
+                "```cpp\nint value;\n```",
+                "Description of the following example.",
+                "```cpp\nreturn value;\n```",
+            ],
+        ),
+    ]
+
+    chapters = _chapter_documents(pages)
+
+    assert chapters[0][1].count("```cpp") == 2
 
 
 def test_pdf_parser_extracts_chapters_code_and_page_metadata():

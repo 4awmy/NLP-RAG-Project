@@ -9,7 +9,7 @@ pages; the number in parentheses is the count retained after `skip_pages`.
 |---|---:|---:|---:|---:|
 | CPH | 296 (280 kept) | 67 | 395,484 | 199 |
 | ODS | 336 (312 kept) | 17 | 436,008 | 195 |
-| A³C⁵ | 842 (830 kept) | 9 | 1,821,719 | 1,264 |
+| A³C⁵ | 842 (830 kept) | 9 | 1,818,083 | 961 |
 | cp-algorithms | — | 164 | 1,627,956 | 239 |
 | C++ Core Guidelines | — | 478 | 750,698 | 0 |
 
