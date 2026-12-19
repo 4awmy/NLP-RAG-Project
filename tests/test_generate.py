@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
@@ -137,6 +139,19 @@ def test_generate_rejects_documents_without_source_metadata(fake_llm):
         )
 
     assert fake_llm.calls == []
+
+
+def test_generate_rejects_non_text_model_output(fake_llm):
+    fake_llm.set([SimpleNamespace(content=[{"type": "image"}])])
+
+    with pytest.raises(TypeError, match="non-text content"):
+        generate_node(
+            {
+                "question": "Explain the concept.",
+                "help_mode": "explain",
+                "documents": [make_chunk("Relevant context.")],
+            }
+        )
 
 
 def test_generate_full_solution_selects_complete_cpp17_prompt(fake_llm):
