@@ -27,6 +27,11 @@ _MONOSPACE_MARKERS = (
 _PAGE_NUMBER = re.compile(r"^(?:\d+|[-–—]\s*\d+\s*[-–—])$")
 _MARGIN_PAGE_NUMBER = re.compile(r"^(?:\d+|[ivxlcdm]+)$", re.IGNORECASE)
 _HEADING_NOISE = re.compile(r"\s+#+$")
+_RUNNING_CHAPTER_HEADER = re.compile(r"^chapter\s+\d+\.", re.IGNORECASE)
+_CPP_SYNTAX = re.compile(
+    r"[{};]|#\s*include\b|::|->|\b(?:if|for|while|return|class|struct|template|"
+    r"namespace|typedef|using|int|void|auto|bool|char|double|float|long|short|unsigned)\b"
+)
 
 
 @dataclass(frozen=True)
@@ -42,11 +47,20 @@ class _Line:
     characters: list[dict[str, Any]]
 
 
+def _character_text(character: dict[str, Any]) -> str:
+    text = character.get("text", "")
+    if text.startswith("(cid:") and text.endswith(")") and text[5:-1].isdigit():
+        if "lmmathextension" in character.get("fontname", "").lower():
+            return {"0": "(", "1": ")"}.get(text[5:-1], "")
+        return ""
+    return text
+
+
 def _characters_text(characters: list[dict[str, Any]]) -> str:
     text = ""
     previous: dict[str, Any] | None = None
     for character in characters:
-        current_text = character.get("text", "")
+        current_text = _character_text(character)
         if not current_text:
             continue
         if previous is not None and not current_text.isspace():
@@ -71,7 +85,7 @@ def _strip_margin_page_number(text: str) -> str:
 
 def _make_line(characters: list[dict[str, Any]], page_number: int, page_height: float) -> _Line:
     ordered = sorted(characters, key=lambda character: character["x0"])
-    text_characters = [character for character in ordered if character.get("text")]
+    text_characters = [character for character in ordered if _character_text(character)]
     top = min(character["top"] for character in ordered)
     bottom = max(character.get("bottom", character["top"]) for character in ordered)
     font_size = median(character["size"] for character in text_characters)
@@ -100,7 +114,10 @@ def _make_line(characters: list[dict[str, Any]], page_number: int, page_height: 
 
 
 def _page_lines(page: pdfplumber.page.Page, page_number: int) -> list[_Line]:
-    characters = sorted(page.chars, key=lambda character: (character["top"], character["x0"]))
+    characters = sorted(
+        (character for character in page.chars if _character_text(character)),
+        key=lambda character: (character["top"], character["x0"]),
+    )
     clusters: list[list[dict[str, Any]]] = []
     for character in characters:
         if not clusters:
@@ -134,6 +151,7 @@ def _running_headers(lines_by_page: list[list[_Line]]) -> set[str]:
         text
         for text, pages in occurrences.items()
         if len(pages) > eligible_pages * 0.5
+        or (len(pages) > 1 and _RUNNING_CHAPTER_HEADER.match(text))
     }
 
 
@@ -142,9 +160,18 @@ def _body_font_size(lines_by_page: list[list[_Line]]) -> float:
         round(character["size"], 1)
         for lines in lines_by_page
         for line in lines
+        if line.monospace_ratio <= 0.7
         for character in line.characters
-        if character.get("text", "").strip()
+        if _character_text(character).strip()
     )
+    if not sizes:
+        sizes = Counter(
+            round(character["size"], 1)
+            for lines in lines_by_page
+            for line in lines
+            for character in line.characters
+            if _character_text(character).strip()
+        )
     if not sizes:
         raise ValueError("PDF contains no extractable text")
     return sizes.most_common(1)[0][0]
@@ -193,6 +220,10 @@ def _format_code_block(lines: list[_Line]) -> str:
     return "```cpp\n" + "\n".join(code_lines) + "\n```"
 
 
+def _has_cpp_syntax(lines: list[_Line]) -> bool:
+    return any(_CPP_SYNTAX.search(line.text) for line in lines)
+
+
 def _join_paragraph(lines: list[str]) -> str:
     joined = ""
     for line in lines:
@@ -226,16 +257,21 @@ def _render_page(
 
     def flush_code() -> None:
         if code_block:
-            flush_paragraph()
-            output.append(_format_code_block(code_block))
+            if _has_cpp_syntax(code_block):
+                flush_paragraph()
+                output.append(_format_code_block(code_block))
+            else:
+                paragraph.extend(line.text.strip() for line in code_block)
             code_block.clear()
 
     for index, line in enumerate(lines):
         text = line.text.strip()
         normalized = " ".join(text.split()).casefold()
-        if not text or _is_page_number(text) or normalized in running_headers:
+        if not text or _is_page_number(text):
             if line.monospace_ratio <= 0.7:
                 flush_code()
+            continue
+        if normalized in running_headers:
             continue
 
         if line.monospace_ratio > 0.7:
