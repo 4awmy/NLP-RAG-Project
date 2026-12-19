@@ -257,6 +257,23 @@ def run_metrics(run_id: str) -> dict:
                 output_dir = Path("docs/results")
                 output_dir.mkdir(parents=True, exist_ok=True)
                 (output_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+                figures_dir = output_dir / "figures"
+                figures_dir.mkdir(parents=True, exist_ok=True)
+                try:
+                    import matplotlib.pyplot as plt
+
+                    confusion = metrics["splits"]["all"]["routing"]["confusion"]
+                    labels = sorted(set(confusion) | {label for row in confusion.values() for label in row})
+                    matrix = [[confusion.get(expected, {}).get(predicted, 0) for predicted in labels] for expected in labels]
+                    fig, axis = plt.subplots(figsize=(6, 5))
+                    axis.imshow(matrix)
+                    axis.set_xticks(range(len(labels)), labels, rotation=45, ha="right")
+                    axis.set_yticks(range(len(labels)), labels)
+                    fig.tight_layout()
+                    fig.savefig(figures_dir / "confusion_matrix.png")
+                    plt.close(fig)
+                except ImportError:
+                    pass
                 return metrics
                 for split, records in group_by_split(run_records).items()
             }
