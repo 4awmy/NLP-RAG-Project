@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command
 
 from agentic_rag import llm
 from agentic_rag.config import settings
@@ -18,7 +19,13 @@ from agentic_rag.graph import builder
 from agentic_rag.graph.checkpoint import get_pending, graph_config
 from agentic_rag.retrieval import store
 from agentic_rag.api.fake import ScriptedFakeRuntime
-from agentic_rag.api.models import CreateThreadResponse, HealthResponse, MessageRequest, StateResponse
+from agentic_rag.api.models import (
+    CreateThreadResponse,
+    HealthResponse,
+    MessageRequest,
+    ResumeRequest,
+    StateResponse,
+)
 from agentic_rag.api.serialization import to_json_safe
 from agentic_rag.api.state import state_summary
 from agentic_rag.api.streaming import graph_event_stream
@@ -113,6 +120,21 @@ def create_app(*, fake_mode: bool | None = None) -> FastAPI:
                 app.state.graph,
                 thread_id,
                 new_turn_input(request.question),
+            ),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.post("/threads/{thread_id}/resume")
+    def resume_thread(thread_id: str, request: ResumeRequest) -> StreamingResponse:
+        _require_thread(app, thread_id)
+        if get_pending(app.state.graph, thread_id) is None:
+            raise HTTPException(status_code=409, detail="Thread has no pending pause.")
+        return StreamingResponse(
+            graph_event_stream(
+                app.state.graph,
+                thread_id,
+                Command(resume=request.value),
             ),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},

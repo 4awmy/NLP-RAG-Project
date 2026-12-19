@@ -61,3 +61,58 @@ def test_message_stream_emits_node_updates_and_done():
     assert any(event == "node" and data["node"] == "router" for event, data in events)
     assert events[-1][0] == "done"
     assert events[-1][1]["answer"]
+
+
+def test_solution_gate_pause_can_resume_through_review_to_done():
+    with TestClient(create_app(fake_mode=True)) as client:
+        thread_id = client.post("/threads").json()["thread_id"]
+        paused = client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": "Write the full solution for a hash table."},
+        )
+        pause_events = _events(paused.text)
+        state = client.get(f"/threads/{thread_id}/state").json()
+        resumed = client.post(
+            f"/threads/{thread_id}/resume",
+            json={"value": {"choice": "full"}},
+        )
+        review_events = _events(resumed.text)
+        done = client.post(
+            f"/threads/{thread_id}/resume",
+            json={"value": {"action": "approve"}},
+        )
+        done_events = _events(done.text)
+
+    assert pause_events[-1] == (
+        "interrupt",
+        {
+            "kind": "solution_gate",
+            "problem": "Write the full solution for a hash table.",
+            "hint_level": 0,
+        },
+    )
+    assert state["pending"]["kind"] == "solution_gate"
+    assert review_events[-1][0] == "interrupt"
+    assert review_events[-1][1]["kind"] == "review"
+    assert done_events[-1][0] == "done"
+    assert done_events[-1][1]["answer"]
+
+
+def test_resume_requires_pending_pause_and_message_rejects_paused_thread():
+    with TestClient(create_app(fake_mode=True)) as client:
+        thread_id = client.post("/threads").json()["thread_id"]
+        no_pause = client.post(
+            f"/threads/{thread_id}/resume",
+            json={"value": {"choice": "hint"}},
+        )
+        client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": "My code doesn't work, can you help?"},
+        )
+        paused_message = client.post(
+            f"/threads/{thread_id}/messages",
+            json={"question": "hi"},
+        )
+
+    assert no_pause.status_code == 409
+    assert paused_message.status_code == 409
