@@ -194,5 +194,36 @@ def routing_metrics(records: list[dict], expected_rows: list[dict]) -> dict:
             "borderline_accuracy": borderline_accuracy(classified),
             "confusion": confusion_counts(classified),
         }
+
+
+def retrieval_metrics(records: list[dict], qa_rows: list[dict]) -> dict:
+        qa_by_id = {row.get("row_id"): row for row in qa_rows}
+        hit = []
+        recall = []
+        reciprocal_ranks = []
+        precisions = []
+        for record in records:
+            row = qa_by_id.get(record.get("row_id"), {})
+            relevant = row.get("source_ids", [])
+            retrieved = [
+                item.get("chunk_id") or item.get("doc_id") or ""
+                for item in record.get("retrieved", [])
+            ]
+            hit.append(hit_at_k(retrieved, relevant, 5))
+            recall.append(recall_at_k(retrieved, relevant, 5))
+            reciprocal_ranks.append(mrr(retrieved, relevant))
+            precisions.append(context_precision(record.get("retrieved", []), relevant))
+
+        def mean(values: list[float]) -> float:
+            return sum(values) / len(values) if values else 0.0
+
+        hint_rows = {row["row_id"] for row in qa_rows if row.get("help_mode") == "hint"}
+        return {
+            "hit_at_5": mean(hit),
+            "recall_at_5": mean(recall),
+            "mrr": mean(reciprocal_ranks),
+            "context_precision": mean(precisions),
+            "solution_leak_in_retrieval": solution_leak_in_retrieval(records, hint_rows),
+        }
         for path, path_records in grouped.items()
     }
