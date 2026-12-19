@@ -136,3 +136,18 @@ def node_latency(records: list[dict]) -> dict[str, float]:
         for node, duration in record.get("node_latency_ms", {}).items():
             totals.setdefault(node, []).append(float(duration))
     return {node: statistics.mean(values) for node, values in totals.items()}
+
+
+def token_summary(records: list[dict]) -> dict[str, dict[str, int]]:
+    grouped: dict[str, list[dict]] = {}
+    for record in records:
+        path = str(record.get("help_mode") or record.get("route") or "unknown")
+        grouped.setdefault(path, []).append(record)
+    return {
+        path: {
+            "prompt": sum(record.get("tokens", {}).get("prompt", 0) for record in path_records),
+            "completion": sum(record.get("tokens", {}).get("completion", 0) for record in path_records),
+            "cost": 0,
+        }
+        for path, path_records in grouped.items()
+    }
