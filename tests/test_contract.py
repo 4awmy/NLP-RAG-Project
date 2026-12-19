@@ -110,5 +110,9 @@ def test_stub_graph_compiles_runs_and_exposes_mermaid(monkeypatch, fake_llm):
         REVIEW,
         DELIVER,
     ]
-    assert result["answer"] == "Answer generation is not connected yet."
+    assert result["answer"] == (
+        "⚠️ Low confidence: limited supporting material.\n\n"
+        "I couldn't find this in my C++ knowledge base."
+    )
+    assert result["sources"] == []
     assert TRACE_RESET not in result["trace"]
