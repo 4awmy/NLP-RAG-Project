@@ -74,6 +74,12 @@ def _retry_feedback(state: GraphState) -> str:
     )
 
 
+def _apply_low_confidence_prefix(answer: str, low_confidence: bool) -> str:
+    if not low_confidence:
+        return answer
+    return f"⚠️ Low confidence: limited supporting material.\n\n{answer}"
+
+
 def generate_node(state: GraphState) -> dict:
     help_mode = state.get("help_mode")
     prompt_templates = {
@@ -93,8 +99,12 @@ def generate_node(state: GraphState) -> dict:
         else help_mode
     )
     if not documents:
+        answer = _apply_low_confidence_prefix(
+            "I couldn't find this in my C++ knowledge base.",
+            state.get("low_confidence", False),
+        )
         return {
-            "answer": "I couldn't find this in my C++ knowledge base.",
+            "answer": answer,
             "sources": [],
             "trace": [f"generate: {trace_mode}, 0 sources"],
         }
@@ -121,6 +131,7 @@ def generate_node(state: GraphState) -> dict:
     answer = response.content.strip()
     if not answer:
         raise ValueError("Generator model returned an empty response.")
+    answer = _apply_low_confidence_prefix(answer, state.get("low_confidence", False))
 
     return {
         "answer": answer,

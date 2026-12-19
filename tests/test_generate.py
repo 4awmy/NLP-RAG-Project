@@ -197,3 +197,36 @@ def test_generate_without_documents_returns_knowledge_base_message_without_model
     assert result["sources"] == []
     assert result["trace"] == [f"generate: {trace_mode}, 0 sources"]
     assert fake_llm.calls == []
+
+
+def test_generate_prefixes_low_confidence_for_model_answers(fake_llm):
+    fake_llm.set([AIMessage(content="A limited answer. [1]")])
+
+    result = generate_node(
+        {
+            "question": "Explain the concept.",
+            "help_mode": "explain",
+            "documents": [make_chunk("Some supporting material.")],
+            "low_confidence": True,
+        }
+    )
+
+    assert result["answer"] == (
+        "⚠️ Low confidence: limited supporting material.\n\nA limited answer. [1]"
+    )
+
+
+def test_generate_prefixes_low_confidence_on_empty_retrieval():
+    result = generate_node(
+        {
+            "question": "Explain the concept.",
+            "help_mode": "explain",
+            "documents": [],
+            "low_confidence": True,
+        }
+    )
+
+    assert result["answer"] == (
+        "⚠️ Low confidence: limited supporting material.\n\n"
+        "I couldn't find this in my C++ knowledge base."
+    )
