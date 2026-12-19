@@ -243,6 +243,21 @@ def compute_metrics(run_records: list[dict], qa_rows: list[dict], router_rows: l
                         "tokens": token_summary(records),
                     },
                 }
+
+
+def run_metrics(run_id: str) -> dict:
+                import json
+                from pathlib import Path
+
+                runs_dir = Path("docs/results/runs")
+                records = load_jsonl(runs_dir / f"{run_id}.jsonl")
+                qa_rows = load_jsonl("data/eval/qa.jsonl")
+                router_rows = load_jsonl("data/eval/router.jsonl")
+                metrics = compute_metrics(records, qa_rows, router_rows)
+                output_dir = Path("docs/results")
+                output_dir.mkdir(parents=True, exist_ok=True)
+                (output_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+                return metrics
                 for split, records in group_by_split(run_records).items()
             }
         }
