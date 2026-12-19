@@ -149,5 +149,24 @@ def token_summary(records: list[dict]) -> dict[str, dict[str, int]]:
             "completion": sum(record.get("tokens", {}).get("completion", 0) for record in path_records),
             "cost": 0,
         }
+
+
+def load_jsonl(path: str) -> list[dict]:
+        import json
+        from pathlib import Path
+
+        rows = []
+        with Path(path).open("r", encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    rows.append(json.loads(line))
+        return rows
+
+
+def group_by_split(records: list[dict]) -> dict[str, list[dict]]:
+        result: dict[str, list[dict]] = {"all": records}
+        for split in ("in_corpus", "held_out"):
+            result[split] = [record for record in records if record.get("split") == split]
+        return result
         for path, path_records in grouped.items()
     }
