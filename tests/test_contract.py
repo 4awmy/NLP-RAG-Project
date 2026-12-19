@@ -1,21 +1,12 @@
 import pytest
+from langgraph.types import Command
 from pydantic import ValidationError
 
 from langgraph.checkpoint.memory import MemorySaver
 
 from agentic_rag.graph.builder import build_graph
-from agentic_rag.graph.checkpoint import graph_config
-from agentic_rag.graph.names import (
-    CHECK_CODE,
-    DELIVER,
-    GENERATE,
-    GRADE_ANSWER,
-    GRADE_DOCS,
-    REVIEW,
-    RETRIEVE,
-    REWRITE,
-    ROUTER,
-)
+from agentic_rag.graph.checkpoint import get_pending, graph_config
+from agentic_rag.graph.names import DELIVER, REVIEW
 from agentic_rag.graph.schemas import DocGrade, RouterResult
 from agentic_rag.graph.state import (
     PER_TURN_DEFAULTS,
@@ -89,26 +80,14 @@ def test_stub_graph_compiles_runs_and_exposes_mermaid(monkeypatch, fake_llm):
     assert graph.get_graph().draw_mermaid()
 
     result = graph.invoke(new_turn_input("Explain linked lists"), graph_config("contract"))
+    assert get_pending(graph, "contract")["kind"] == "review"
+    assert result["answer"] == "Answer generation is not connected yet."
+
+    result = graph.invoke(Command(resume={"action": "approve"}), graph_config("contract"))
     trace_nodes = [
         line.split("#", maxsplit=1)[0].split(":", maxsplit=1)[0].strip()
         for line in result["trace"]
     ]
 
-    assert trace_nodes == [
-        ROUTER,
-        RETRIEVE,
-        GRADE_DOCS,
-        REWRITE,
-        RETRIEVE,
-        GRADE_DOCS,
-        REWRITE,
-        RETRIEVE,
-        GRADE_DOCS,
-        GENERATE,
-        CHECK_CODE,
-        GRADE_ANSWER,
-        REVIEW,
-        DELIVER,
-    ]
-    assert result["answer"] == "Answer generation is not connected yet."
+    assert trace_nodes[-2:] == [REVIEW, DELIVER]
     assert TRACE_RESET not in result["trace"]

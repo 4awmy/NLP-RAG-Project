@@ -124,6 +124,8 @@ def test_get_pending_is_none_for_a_finished_and_an_unknown_thread(
     graph = sqlite_graph(open_connections)
     graph.invoke(new_turn_input("Hint for two sum"), graph_config("student-1"))
 
+    assert get_pending(graph, "student-1")["kind"] == "review"
+    graph.invoke(Command(resume={"action": "approve"}), graph_config("student-1"))
     assert get_pending(graph, "student-1") is None
     assert get_pending(graph, "never-used") is None
 
